@@ -98,7 +98,8 @@
     if (wrap) wrap.parentNode.insertBefore(acc, wrap.nextSibling);
   }
 
-  // 4. 제작 노트(쇼피파이 "A closer look"): 뒤판 사진의 점을 누르면 설명이 바뀜. 맨 아래 제작 노트 전체(지금은 영문, donut-run.com)로 이동
+  // 4. 제작 노트(쇼피파이 "A closer look"): 뒤판 사진의 점을 누르면 설명이 바뀜. 맨 아래 한국어 제작 노트 페이지(/shopinfo/singlet_build.html)로 이동
+    var PRE = (location.pathname.match(/^\/skin-skin\d+/) || [''])[0]; // 디자인 미리보기 주소에서도 같은 스킨으로
   {
     var IMG = 'https://orsc.run/embed/cafe24-detail/closer/';
     var col = /hairy|vetch/i.test(document.title) ? 'hv' : 'cs';
@@ -116,7 +117,7 @@
       D.map(function (d) { return '<button type="button" class="dnr-look__pin" data-k="' + d[0] + '" style="left:' + d[3] + '%;top:' + d[4] + '%" aria-label="' + d[1] + '"><span aria-hidden="true">+</span></button>'; }).join('') +
       '</div><div class="dnr-look__copy"><p class="dnr-look__hint">사진의 + 를 눌러 보세요.</p>' +
       D.map(function (d) { return '<div class="dnr-look__panel" data-k="' + d[0] + '"><h3>' + d[1] + '</h3><p>' + d[2] + '</p>' + (d[0] === 'reflective' ? '<img src="' + base + '14.jpg" loading="lazy" alt="반사 로고가 빛을 받기 전과 후">' : '') + '</div>'; }).join('') +
-      '<a class="dnr-look__more" href="https://donut-run.com/pages/about?view=singlet-build" target="_blank" rel="noopener">제작 노트 전체 보기 (영문) →</a></div></div>';
+      '<a class="dnr-look__more" href="' + PRE + '/shopinfo/singlet_build.html">제작 노트 전체 보기 →</a></div></div>';
     var showK = function (k) {
       [].forEach.call(sec.querySelectorAll('[data-k]'), function (x) {
         if (x.tagName === 'BUTTON') x.setAttribute('aria-pressed', String(x.dataset.k === k)); else x.hidden = x.dataset.k !== k;
