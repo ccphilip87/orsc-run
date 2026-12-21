@@ -28,3 +28,21 @@
 .dnr-rv__nav--p{left:8px}.dnr-rv__nav--n{right:8px}
 /* 스킨 템플릿에 남은 "텍스트 적용" 말풍선(모바일 아래 구매하기 버튼) 숨김 — 라이브 스킨에도 있음 */
 .actionBuy.goOrder > i{display:none!important}
+
+/* 가까이 보기(제작 노트) */
+.dnr-look{width:min(100% - 40px,960px);margin:56px auto;font-family:'Pretendard Variable',Pretendard,sans-serif;color:#202027}
+.dnr-look h2{margin:0 0 6px;font:700 clamp(30px,5vw,52px)/1.05 'Bricolage Grotesque','Pretendard Variable',Pretendard,sans-serif;letter-spacing:-.04em}
+.dnr-look__sub{margin:0 0 22px;font-size:14px;color:#6b6b73}
+.dnr-look__grid{display:grid;grid-template-columns:minmax(0,1.18fr) minmax(0,1fr);gap:clamp(22px,5vw,60px);align-items:start}
+.dnr-look__photo{position:relative;background:#fff}
+.dnr-look img{display:block;width:100%;height:auto}
+.dnr-look__pin{position:absolute;transform:translate(-50%,-50%);display:grid;place-items:center;width:44px;height:44px;padding:0;border:0;border-radius:50%;background:transparent;cursor:pointer}
+.dnr-look__pin span{display:grid;place-items:center;width:30px;height:30px;border:1px solid #202027;border-radius:50%;background:#fff;color:#202027;font:20px/1 sans-serif}
+.dnr-look__pin[aria-pressed=true] span{background:#202027;color:#fff}
+.dnr-look__hint{margin:0 0 18px;font-size:14px;color:#6b6b73}
+.dnr-look__panel h3{margin:0 0 8px;font-size:22px;line-height:1.2;font-weight:700}
+.dnr-look__panel p{margin:0 0 18px;font-size:16px;line-height:1.65;word-break:keep-all}
+.dnr-look__panel img{margin-bottom:18px}
+.dnr-look__panel[hidden]{display:none}
+.dnr-look__more{color:inherit!important;text-decoration:underline!important;text-underline-offset:.25em;font-size:15px}
+@media (max-width:749px){.dnr-look__grid{grid-template-columns:minmax(0,1fr);gap:16px}.dnr-look{margin:40px auto}}

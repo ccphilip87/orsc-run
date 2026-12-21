@@ -97,4 +97,39 @@
     var wrap = buy && buy.closest('.wrap');
     if (wrap) wrap.parentNode.insertBefore(acc, wrap.nextSibling);
   }
+
+  // 4. 제작 노트(쇼피파이 "A closer look"): 뒤판 사진의 점을 누르면 설명이 바뀜. 맨 아래 제작 노트 전체(지금은 영문, donut-run.com)로 이동
+  {
+    var IMG = 'https://orsc.run/embed/cafe24-detail/closer/';
+    var col = /hairy|vetch/i.test(document.title) ? 'hv' : 'cs';
+    var base = IMG + (L ? 'al' : 'as') + '_' + col + '_' + (W ? '2' : '1');
+    var D = [
+      ['graphic', '등판 그래픽', '러닝 가방 끈에 쓸려 샘플 로고가 벗겨진 적이 있습니다. 그래서 등판의 큰 그래픽은 따로 붙이지 않고, 원단 속에 찍는 승화 전사로 바꿨습니다.', 50, 67],
+      ['shoulder', '어깨·허리 박음질', '봉제선을 지우고, 힘 받는 곳만 남겼습니다. 가장 많이 당기는 어깨와 허리에만 박음질이 있습니다.', 36, 18],
+      ['reflective', '작은 반사 로고', '뒷목 바로 아래에 작은 로고를 따로 달았습니다. 어두워진 뒤, 뒤에서 오는 불빛을 받아 반짝입니다.', 50, 20],
+      ['fabric', L ? 'Air Light 원단' : 'Air Swift 원단', L ? '가볍고 매끈한 원단입니다. 안 비칩니다.' : '그물 짜임이라 바람이 잘 통하고 잘 늘어납니다. 버클이나 고리처럼 거친 곳에는 걸릴 수 있어 조금 조심해 주세요.', 73, 74]
+    ];
+    var sec = document.createElement('section');
+    sec.className = 'dnr-look';
+    sec.innerHTML = '<h2>가까이 보기</h2><p class="dnr-look__sub">' + (L ? 'Air Light' : 'Air Swift') + ' · ' + (col === 'hv' ? 'hairy vetch' : 'clear sky') + ' · ' + (W ? '여성' : '남성') + '</p>' +
+      '<div class="dnr-look__grid"><div class="dnr-look__photo"><img src="' + base + '12.jpg" width="1000" height="1250" loading="lazy" alt="싱글렛 뒷면">' +
+      D.map(function (d) { return '<button type="button" class="dnr-look__pin" data-k="' + d[0] + '" style="left:' + d[3] + '%;top:' + d[4] + '%" aria-label="' + d[1] + '"><span aria-hidden="true">+</span></button>'; }).join('') +
+      '</div><div class="dnr-look__copy"><p class="dnr-look__hint">사진의 + 를 눌러 보세요.</p>' +
+      D.map(function (d) { return '<div class="dnr-look__panel" data-k="' + d[0] + '"><h3>' + d[1] + '</h3><p>' + d[2] + '</p>' + (d[0] === 'reflective' ? '<img src="' + base + '14.jpg" loading="lazy" alt="반사 로고가 빛을 받기 전과 후">' : '') + '</div>'; }).join('') +
+      '<a class="dnr-look__more" href="https://donut-run.com/pages/about?view=singlet-build" target="_blank" rel="noopener">제작 노트 전체 보기 (영문) →</a></div></div>';
+    var showK = function (k) {
+      [].forEach.call(sec.querySelectorAll('[data-k]'), function (x) {
+        if (x.tagName === 'BUTTON') x.setAttribute('aria-pressed', String(x.dataset.k === k)); else x.hidden = x.dataset.k !== k;
+      });
+    };
+    [].forEach.call(sec.querySelectorAll('.dnr-look__pin'), function (b) { b.onclick = function () { showK(b.dataset.k); }; });
+    showK('graphic');
+    var place = function () {
+      var spec = document.querySelector('.dnr-spec'), area = document.querySelector('.detailArea');
+      var at = spec || area; if (!at) return false;
+      at.parentNode.insertBefore(sec, at.nextSibling); return true;
+    };
+    // 기능 표(.dnr-spec)는 레이아웃 스크립트가 넣으므로 조금 기다렸다가 그 아래에
+    var tries = 0; (function wait() { if (document.querySelector('.dnr-spec') || tries++ > 20) place(); else setTimeout(wait, 150); })();
+  }
 })();
