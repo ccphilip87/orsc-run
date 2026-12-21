@@ -1,0 +1,712 @@
+<!-- do nut run 홈 (쇼피파이 디자인 이식, design/cafe24_home_2026-12-21 에서 build.py로 생성) -->
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,400;12..96,500;12..96,700&family=IBM+Plex+Mono:wght@500;600;700&display=swap">
+<style>
+/* 쇼피파이 sections/dnr-dense-home.liquid (라이브 2026-12-21)에서 히어로 부분만. 상품 영역(.dnr-dense__field 이하)은 뺌 */
+
+    .dnr-dense { --paper:#f2f2f0; --ink:#16191c; --soft:#6b6f72; --mono:'IBM Plex Mono','Pretendard Variable','Pretendard',ui-monospace,Menlo,monospace; color: var(--ink); background: var(--paper); }
+  .dnr-dense__hero { position: relative; }
+  .dnr-dense__hero canvas { display: block; width: 100%; touch-action: pan-y; cursor: crosshair; }
+  .dnr-dense__cap { display: flex; justify-content: space-between; padding: 10px 16px 0; font: 500 11px/1.4 var(--mono); color: var(--soft); }
+
+  /* ---------- 콜라주: 조각마다 데스크톱(--x --y --w --r)·모바일(--mx --my --mw --mr --mz) 좌표, 값은 첫 화면 가로·세로 % ---------- */
+  .dnr-dense__art { position: relative; overflow: hidden; }
+  .dnr-collage { position: absolute; inset: 0; pointer-events: none; }
+  .dnr-pc { --X: var(--x); --Y: var(--y); --W: var(--w); --R: var(--r);
+    position: absolute; left: var(--X); top: var(--Y); width: var(--W); height: auto; max-width: none; rotate: var(--R); z-index: var(--z);
+    translate: var(--px, 0px) var(--py, 0px); transition: translate .7s cubic-bezier(.2,.7,.2,1);
+    filter: drop-shadow(0 1px 1.5px rgba(30,22,12,.28)) drop-shadow(0 10px 16px rgba(30,22,12,.18)); user-select: none; -webkit-user-drag: none; will-change: transform; }
+  .dnr-pc--person { width: auto; --H: var(--h); height: var(--H); filter: drop-shadow(0 2px 2px rgba(30,22,12,.3)) drop-shadow(0 18px 26px rgba(30,22,12,.22)); }
+  @media (max-width: 749px){
+    .dnr-pc { --X: var(--mx); --Y: var(--my); --W: var(--mw); --R: var(--mr); z-index: var(--mz, var(--z)); }
+    .dnr-pc--person { --H: var(--mh); }
+    .dnr-pc[data-mobile="off"] { display: none; }
+  }
+  /* 모델·파란 슬로건 뒤로 검정 한 겹(2026-10-21, 혜선 — 5% → 7%): 배경·다른 조각을 살짝 눌러 모델·슬로건이 떠 보이게. 모델(z5)보다 DOM에서 앞이라 모델 밑에 깔림 */
+  .dnr-dim { position: absolute; inset: 0; background: rgba(0,0,0,.07); z-index: 5; pointer-events: none; }
+  /* 걷는 발자국(2026-10-21): 발자국 그림을 일곱 번 겹쳐 놓고 하나씩만 보이게 잘라, 아래(출발)부터 하나씩 나타남 */
+  .dnr-walk { position: absolute; }
+  .dnr-walk .dnr-step { position: absolute; inset: 0; width: 100%; height: 100%; max-width: none; opacity: 0; animation: dnrStep 14s ease-out infinite backwards; animation-delay: calc(var(--k) * .42s + 1.6s); }
+  /* 9초마다 반복: 하나씩 나타나고(0.45초) → 머물다 → 먼저 찍힌 발자국부터 차례로 사라짐(걸어간 자국이 지워지듯) → 다시 걸음 */
+  @keyframes dnrStep { 0% { opacity: 0; transform: translateY(4%) scale(.96); } 3.21% { opacity: 1; transform: none; } 32.86% { opacity: 1; transform: none; } 39.29%, 100% { opacity: 0; transform: none; } }
+  @media (prefers-reduced-motion: reduce){ .dnr-walk .dnr-step { animation: none; opacity: 1; } }
+  /* 차례로 움직임(2026-10-21): 14초 주기, 페이지 열고 1.6초 뒤부터. 발자국(0~5.5초) → 토끼 두 번 뜀(8.3~10.8초) → 세 명 하나 둘 뜀(11~13.6초) → 다시 */
+  .dnr-anim { position: absolute; }
+  .dnr-anim .pt { position: absolute; inset: 0; width: 100%; height: 100%; max-width: none; }
+  .dnr-hare .hop { position: absolute; inset: 0; transform-origin: 50% 90%; animation: dnrHop 14s linear infinite; animation-delay: 1.6s; }
+  .dnr-hare .body { clip-path: polygon(0 0,100% 0,100% 60%,72% 60%,72% 100%,0 100%,0 77%,31% 77%,31% 41%,0 41%); }
+  .dnr-hare .fr { clip-path: polygon(0 41%,31% 41%,31% 77%,0 77%); transform-origin: 30% 55%; animation: dnrHareFr 14s linear infinite; animation-delay: 1.6s; }
+  .dnr-hare .hd { clip-path: polygon(72% 60%,100% 60%,100% 100%,72% 100%); transform-origin: 72% 68%; animation: dnrHareHd 14s linear infinite; animation-delay: 1.6s; }
+  @keyframes dnrHop { 0% { transform: translateY(0%) scaleY(1); } 59.29% { transform: translateY(0%) scaleY(1); } 61.0% { transform: translateY(2%) scaleY(0.96); } 63.21% { transform: translateY(-16%) scaleY(1.02); } 65.43% { transform: translateY(2%) scaleY(0.96); } 68.21% { transform: translateY(0%) scaleY(1); } 68.21% { transform: translateY(0%) scaleY(1); } 69.93% { transform: translateY(2%) scaleY(0.96); } 72.14% { transform: translateY(-16%) scaleY(1.02); } 74.36% { transform: translateY(2%) scaleY(0.96); } 77.14% { transform: translateY(0%) scaleY(1); } 100% { transform: translateY(0%) scaleY(1); } }
+  @keyframes dnrHareFr { 0% { transform: rotate(0deg); } 59.29% { transform: rotate(0deg); } 61.0% { transform: rotate(-48deg); } 63.21% { transform: rotate(6deg); } 65.43% { transform: rotate(-48deg); } 68.21% { transform: rotate(0deg); } 68.21% { transform: rotate(0deg); } 69.93% { transform: rotate(-48deg); } 72.14% { transform: rotate(6deg); } 74.36% { transform: rotate(-48deg); } 77.14% { transform: rotate(0deg); } 100% { transform: rotate(0deg); } }
+  @keyframes dnrHareHd { 0% { transform: rotate(0deg); } 59.29% { transform: rotate(0deg); } 61.0% { transform: rotate(52deg); } 63.21% { transform: rotate(-8deg); } 65.43% { transform: rotate(52deg); } 68.21% { transform: rotate(0deg); } 68.21% { transform: rotate(0deg); } 69.93% { transform: rotate(52deg); } 72.14% { transform: rotate(-8deg); } 74.36% { transform: rotate(52deg); } 77.14% { transform: rotate(0deg); } 100% { transform: rotate(0deg); } }
+  .dnr-runners .pt { transform-origin: 50% 95%; animation: dnrRunA 14s ease-in-out infinite; animation-delay: 1.6s; }
+  @keyframes dnrRunA { 0% { transform: none; } 78.57% { transform: none; } 79.71% { transform: translateY(-6%) rotate(-2.5deg); } 80.86% { transform: translateY(0) rotate(0); } 82.0% { transform: translateY(-6%) rotate(2.5deg); } 83.14% { transform: translateY(0) rotate(0); } 84.29% { transform: translateY(-6%) rotate(-2.5deg); } 85.43% { transform: translateY(0) rotate(0); } 86.57% { transform: translateY(-6%) rotate(2.5deg); } 87.71% { transform: translateY(0) rotate(0); } 88.86% { transform: translateY(-6%) rotate(-2.5deg); } 90.0% { transform: translateY(0) rotate(0); } 91.14% { transform: translateY(-6%) rotate(2.5deg); } 92.29% { transform: translateY(0) rotate(0); } 93.43% { transform: translateY(-6%) rotate(-2.5deg); } 94.57% { transform: translateY(0) rotate(0); } 95.71% { transform: translateY(-6%) rotate(2.5deg); } 96.86% { transform: translateY(0) rotate(0); } 100% { transform: none; } }
+  @media (prefers-reduced-motion: reduce){ .dnr-anim .pt, .dnr-hare .hop { animation: none; } }
+  /* 붙여지듯 하나씩: 살짝 크고 더 기운 채로 내려앉음 */
+  .dnr-collage:not(.go) .dnr-pc { opacity: 0; }
+  .dnr-collage.go .dnr-pc { animation: dnrStick .75s cubic-bezier(.2,.85,.25,1.12) both; animation-delay: calc(var(--i) * 75ms + 120ms); }
+  @keyframes dnrStick { from { opacity: 0; scale: 1.07; rotate: calc(var(--R) + 5deg); } 40% { opacity: 1; } to { opacity: 1; scale: 1; rotate: var(--R); } }
+  @media (prefers-reduced-motion: reduce){ .dnr-collage.go .dnr-pc { animation: none; } .dnr-pc { transition: none; } }
+
+
+/* 쇼피파이 snippets/dnr-one-singlet.liquid 스타일 (라이브 2026-12-21) */
+
+  .dnr1 { --sky: #7fd0f2; --sky-pale: #dff3fb; --vetch: #b9a6e6; --vetch-pale: #ece6fa; --line: rgba(22,25,28,.22); --disp: var(--dnr-plex, var(--dnr-pretendard, sans-serif));
+    position: relative; z-index: 2; background: var(--paper); color: var(--ink); font: 500 14px/1.5 var(--mono); text-align: left; }
+  .dnr1 *, .dnr1 *::before, .dnr1 *::after { box-sizing: border-box; }
+  .dnr1 img { display: block; max-width: 100%; }
+  .dnr1 button { font: inherit; color: inherit; cursor: pointer; border-radius: 0; text-transform: none; letter-spacing: normal; min-height: 0; min-width: 0; margin: 0; box-shadow: none; -webkit-appearance: none; appearance: none; }
+  .dnr1 p, .dnr1 ul, .dnr1 dl, .dnr1 dd, .dnr1 figure, .dnr1 blockquote { margin: 0; padding: 0; border: 0; }
+  .dnr1 a { color: inherit; }
+  .dnr1 .dnr1-h { margin: 0; font: 700 30px/1.08 var(--disp); letter-spacing: -.01em; text-transform: none; color: inherit; }
+  .dnr1 .dnr1-eyebrow { margin: 0 0 8px; font: 500 12px/1.4 var(--mono); color: var(--soft); }
+  .dnr1-wrap { position: relative; max-width: 1080px; margin: 0 auto; padding: 0 14px; }
+
+  .dnr1-pick { padding: 30px 0 44px; overflow: hidden; scroll-margin-top: 70px; }
+  .dnr1-tint { position: absolute; inset: 0; opacity: 0; transition: opacity .5s; pointer-events: none; }
+  .dnr1-tint--cs { background: linear-gradient(180deg, #bfe6f8 0%, #e3f4fb 34%, #f2f2f0 78%); }
+  .dnr1-tint--hv { background: linear-gradient(180deg, #f2f2f0 0%, #efeafa 40%, #d5c9f1 100%); }
+  .dnr1-pick[data-c="cs"] .dnr1-tint--cs, .dnr1-pick[data-c="hv"] .dnr1-tint--hv { opacity: 1; }
+  .dnr1-head { display: flex; justify-content: space-between; align-items: end; gap: 12px; margin-bottom: 16px; }
+  .dnr1-seg { display: inline-flex; border: 1px solid var(--ink); background: var(--paper); flex: none; }
+  .dnr1 .dnr1-seg button { background: none; border: 0; padding: 9px 14px; font: 600 13px/1 var(--mono); }
+  .dnr1 .dnr1-seg button.is-on { background: var(--ink); color: var(--paper); }
+
+  .dnr1-grid { display: grid; gap: 18px; }
+  .dnr1-stage__main { position: relative; }
+  .dnr1-stage__ph { position: relative; aspect-ratio: 4 / 5; border: 1px solid var(--ink); background: #ececea; overflow: hidden; }
+  .dnr1-stage__ph img { position: absolute; inset: 0; width: 100%; height: 100%; max-width: none; object-fit: cover; object-position: 50% 12%; opacity: 0; transition: opacity .35s; }
+  .dnr1-stage__ph img.is-on { opacity: 1; }
+  .dnr1-stage__tag { position: absolute; left: 10px; top: 10px; background: var(--paper); border: 1px solid var(--ink); padding: 6px 9px; font: 600 12px/1 var(--mono); }
+  .dnr1-loupe { position: absolute; right: 10px; bottom: 10px; width: 39%; display: grid; gap: 6px; justify-items: end; }
+  .dnr1-loupe__img { position: relative; width: 100%; aspect-ratio: 1; border-radius: 50%; border: 2px solid var(--ink); overflow: hidden; background: #ddd; box-shadow: 0 0 0 4px var(--paper); }
+  .dnr1-loupe__img img, .dnr1-cmp__ph img { position: absolute; inset: 0; width: 100%; height: 100%; max-width: none; object-fit: cover; opacity: 0; transition: opacity .35s; }
+  .dnr1-loupe__img img.is-on, .dnr1-cmp__ph img.is-on { opacity: 1; }
+  .dnr1-loupe__cap { background: var(--ink); color: var(--paper); padding: 5px 8px; font: 600 11px/1.2 var(--mono); }
+  .dnr1-thumbs { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; margin-top: 6px; }
+  .dnr1 .dnr1-thumbs button { padding: 0; border: 1px solid var(--line); background: #ececea; aspect-ratio: 1; overflow: hidden; }
+  .dnr1 .dnr1-thumbs button.is-on { border-color: var(--ink); outline: 1px solid var(--ink); }
+  .dnr1-thumbs img { width: 100%; height: 100%; object-fit: cover; object-position: 50% 15%; }
+
+  .dnr1-steps { display: grid; gap: 18px; align-content: start; }
+  .dnr1-k { display: flex; justify-content: space-between; align-items: baseline; margin-bottom: 7px; font: 600 12px/1.3 var(--mono); }
+  .dnr1-k span { font-weight: 500; color: var(--soft); }
+  .dnr1-k a { font-weight: 500; text-decoration: underline; text-underline-offset: 3px; }
+  .dnr1-two { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+  .dnr1 .dnr1-opt { display: grid; gap: 4px; text-align: left; padding: 11px 12px 12px; border: 1px solid var(--line); background: rgba(242,242,240,.7); min-height: 96px; align-content: start; }
+  .dnr1-opt b { font: 700 19px/1.1 var(--disp); }
+  .dnr1-opt small { font: 500 11.5px/1.45 var(--mono); color: var(--soft); }
+  .dnr1 .dnr1-opt.is-on { border-color: var(--ink); box-shadow: inset 0 0 0 1px var(--ink); background: var(--paper); }
+  .dnr1-opt.is-on small { color: var(--ink); }
+  .dnr1 .dnr1-opt--c { padding-top: 0; overflow: hidden; }
+  .dnr1-opt--c i { display: block; height: 34px; margin: 0 -12px 8px; border-bottom: 1px solid var(--line); }
+  .dnr1-opt--c[data-c="cs"] i { background: linear-gradient(180deg, var(--sky), var(--sky-pale)); }
+  .dnr1-opt--c[data-c="hv"] i { background: linear-gradient(180deg, var(--vetch-pale), var(--vetch)); }
+  .dnr1-opt--c b { font: 600 14px/1.2 var(--mono); }
+  .dnr1-sizes { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+  .dnr1 .dnr1-size { display: grid; gap: 3px; justify-items: center; padding: 10px 4px 9px; border: 1px solid var(--line); background: rgba(242,242,240,.7); }
+  .dnr1-size b { font: 700 18px/1 var(--disp); }
+  .dnr1-size small { font: 500 11px/1.2 var(--mono); color: var(--soft); }
+  .dnr1 .dnr1-size.is-on { border-color: var(--ink); background: var(--ink); color: var(--paper); }
+  .dnr1-size.is-on small { color: rgba(242,242,240,.75); }
+  .dnr1 .dnr1-size[disabled] { cursor: not-allowed; background: none; }
+  .dnr1-size[disabled] b { text-decoration: line-through; opacity: .35; }
+  .dnr1 .dnr1-fitnote { margin: 7px 0 0; font-size: 11.5px; color: var(--soft); }
+
+  .dnr1-buy { display: grid; gap: 9px; }
+  .dnr1-buy__line { display: flex; justify-content: space-between; align-items: baseline; gap: 10px; }
+  .dnr1 .dnr1-buy__details { display: flex; align-items: center; justify-content: center; min-height: 44px; padding: 8px 14px; border: 1px solid var(--ink); color: var(--ink); font: 600 13px/1.35 var(--mono); text-align: center; text-decoration: none; }
+  .dnr1 .dnr1-buy__details:hover, .dnr1 .dnr1-buy__details:focus-visible { text-decoration: underline; text-underline-offset: .24em; }
+  .dnr1-buy__name { font: 600 13px/1.35 var(--mono); }
+  .dnr1-buy__price { font: 700 24px/1 var(--disp); white-space: nowrap; }
+  .dnr1-buy__price small { font: 500 12px/1 var(--mono); color: var(--soft); margin-left: 6px; }
+  .dnr1 .dnr1-btn { width: 100%; border: 1px solid var(--ink); background: var(--ink); color: var(--paper); padding: 16px 14px; font: 600 15px/1 var(--mono); text-align: center; }
+  .dnr1 .dnr1-btn[disabled] { background: none; color: var(--soft); border-color: var(--line); cursor: not-allowed; }
+  .dnr1 .dnr1-btn.is-busy { opacity: .6; }
+  .dnr1 .dnr1-btn--ghost { background: var(--paper); color: var(--ink); padding: 12px 14px; font-size: 13px; }
+  .dnr1 .dnr1-msg { font-size: 12px; line-height: 1.5; }
+  .dnr1 .dnr1-msg:empty, .dnr1 .dnr1-ship:empty { display: none; }
+  .dnr1 .dnr1-ship { font-size: 12px; line-height: 1.55; }
+  .dnr1-ship b { font-weight: 600; }
+  .dnr1 .dnr1-pay { list-style: none; display: flex; flex-wrap: wrap; gap: 5px; }
+  .dnr1 .dnr1-pay li { margin: 0; padding: 0; list-style: none; line-height: 0; }
+  .dnr1-pay svg { width: 34px; height: auto; display: block; }
+  .dnr1-pair { display: none; border: 1px solid var(--ink); background: var(--paper); padding: 12px; gap: 10px; grid-template-columns: 64px 1fr; align-items: center; }
+  .dnr1-pair.is-on { display: grid; }
+  .dnr1-pair img { width: 64px; height: 80px; object-fit: cover; object-position: 50% 15%; border: 1px solid var(--line); }
+  .dnr1 .dnr1-pair p { margin: 0 0 8px; font-size: 12px; line-height: 1.45; }
+  .dnr1-pair p b { display: block; font: 700 16px/1.2 var(--disp); margin-bottom: 2px; }
+
+  .dnr1-cmp { padding: 46px 0 40px; border-top: 1px solid var(--ink); }
+  .dnr1-cmp .dnr1-h { margin-bottom: 18px; }
+  .dnr1-cmp__grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+  .dnr1-cmp__col { display: grid; gap: 10px; align-content: start; }
+  .dnr1-cmp__ph { position: relative; aspect-ratio: 1; border: 1px solid var(--ink); overflow: hidden; background: #ddd; }
+  .dnr1 .dnr1-cmp__col h3 { margin: 2px 0 0; font: 700 22px/1.1 var(--disp); text-transform: none; letter-spacing: normal; color: inherit; }
+  .dnr1 .dnr1-cmp__col ul { list-style: none; display: grid; font-size: 12px; line-height: 1.45; }
+  .dnr1 .dnr1-cmp__col li { margin: 0; padding: 7px 0; border-top: 1px solid var(--line); list-style: none; }
+  .dnr1 .dnr1-cmp__col li:first-child { font-weight: 600; font-size: 13px; }
+  .dnr1 .dnr1-cmp__col blockquote { padding: 9px 10px; background: rgba(22,25,28,.05); font: 500 11.5px/1.5 var(--mono); font-style: normal; color: inherit; quotes: none; }
+  .dnr1-cmp__col cite { display: block; margin-top: 5px; font-style: normal; color: var(--soft); }
+
+  .dnr1.dnr1-left { padding: 44px 0; background: var(--ink); color: var(--paper); }
+  .dnr1.dnr1-left .dnr1-eyebrow { color: rgba(242,242,240,.6); }
+  .dnr1 .dnr1-left__lead { margin: 8px 0 22px; font-size: 13px; color: rgba(242,242,240,.75); max-width: 520px; }
+  .dnr1-left__grid { display: grid; gap: 26px; }
+  .dnr1 .dnr1-tbl { width: 100%; margin: 0; border: 0; border-collapse: collapse; background: none; font: 500 12px/1.3 var(--mono); color: var(--paper); table-layout: auto; }
+  .dnr1 .dnr1-tbl caption { text-align: left; font: 700 20px/1 var(--disp); padding: 0 0 8px; color: var(--paper); caption-side: top; }
+  .dnr1 .dnr1-tbl th, .dnr1 .dnr1-tbl td { border: 0; background: none; text-align: left; vertical-align: middle; }
+  .dnr1 .dnr1-tbl th { font-weight: 500; color: rgba(242,242,240,.6); padding: 6px 0; }
+  .dnr1 .dnr1-tbl thead th { border-bottom: 1px solid rgba(242,242,240,.3); }
+  .dnr1 .dnr1-tbl thead th + th { width: 21%; padding-left: 4px; }
+  .dnr1 .dnr1-tbl tbody th { color: var(--paper); border-bottom: 1px solid rgba(242,242,240,.14); padding-right: 6px; }
+  .dnr1 .dnr1-tbl td { border-bottom: 1px solid rgba(242,242,240,.14); padding: 0; }
+  .dnr1 .dnr1-tbl td button { display: flex; gap: 2px; align-items: center; width: 100%; min-height: 44px; padding: 6px 4px; background: none; border: 0; color: var(--paper); }
+  .dnr1 .dnr1-tbl td button:hover, .dnr1 .dnr1-tbl td button:focus-visible { background: rgba(242,242,240,.1); outline: none; }
+  .dnr1 .dnr1-tbl td button[disabled] { cursor: default; color: rgba(242,242,240,.3); }
+  .dnr1-dot { width: 8px; height: 8px; border-radius: 50%; flex: none; }
+  .dnr1-dot--cs { background: var(--sky); } .dnr1-dot--hv { background: var(--vetch); }
+  .dnr1-more { font: 600 11px/1 var(--mono); color: rgba(242,242,240,.8); }
+
+  .dnr1-rev { padding: 44px 0 14px; }
+  .dnr1-rev__row { display: grid; grid-auto-flow: column; grid-auto-columns: 82%; gap: 10px; margin: 18px -14px 0; padding: 0 14px 12px; overflow-x: auto; scroll-snap-type: x mandatory; }
+  .dnr1 .dnr1-rev__row figure { scroll-snap-align: start; border: 1px solid var(--ink); padding: 14px; display: grid; gap: 10px; align-content: space-between; background: var(--paper); }
+  .dnr1 .dnr1-rev__row p { font: 500 17px/1.3 var(--disp); }
+  .dnr1-rev__row figcaption { font-size: 11.5px; color: var(--soft); }
+  .dnr1-rev__more { display: inline-block; margin-top: 6px; font-size: 12px; text-decoration: underline; text-underline-offset: 3px; }
+  .dnr1-facts { padding: 26px 0 46px; }
+  .dnr1 .dnr1-facts dl { display: grid; border-top: 1px solid var(--ink); }
+  .dnr1-facts dl > div { display: grid; grid-template-columns: 92px 1fr; gap: 10px; padding: 12px 0; border-bottom: 1px solid var(--line); font-size: 12.5px; line-height: 1.5; }
+  .dnr1-facts dl > div[hidden] { display: none; }
+  .dnr1-facts dt { font-weight: 600; }
+  .dnr1-facts dd .dnr1-pay { margin-bottom: 6px; }
+  .dnr1-facts dd a { text-decoration: underline; text-underline-offset: 3px; }
+
+  @media (min-width: 900px) {
+    .dnr1 .dnr1-h { font-size: 44px; }
+    .dnr1-wrap { padding: 0 28px; }
+    .dnr1-pick { padding: 56px 0 72px; }
+    .dnr1-grid { grid-template-columns: minmax(0, 1fr) minmax(0, 440px); gap: 44px; align-items: start; }
+    .dnr1-stage { position: sticky; top: 90px; max-width: 560px; justify-self: end; width: 100%; }
+    .dnr1-cmp__grid { gap: 28px; max-width: 860px; }
+    .dnr1-left__grid { grid-template-columns: 1fr 1fr; gap: 56px; }
+    .dnr1-dot { width: 11px; height: 11px; } .dnr1 .dnr1-tbl td button { gap: 4px; }
+    .dnr1-rev__row { grid-auto-columns: 1fr; margin: 22px 0 0; padding: 0; overflow: visible; }
+    .dnr1 .dnr1-facts dl { max-width: 720px; }
+  }
+  @media (prefers-reduced-motion: reduce) { .dnr1 * { transition: none !important; } }
+
+/* 카페24에서만 쓰는 덧붙임 (2026-12-21) */
+  .dnr-dense { --disp-ko: 'Bricolage Grotesque', 'Pretendard Variable', 'Pretendard', -apple-system, sans-serif; }
+  .dnr-dense .dnr1 { --disp: var(--disp-ko); }
+  .dnr-dense, .dnr-dense * { word-break: keep-all; }
+  /* 담기 대신 상세 페이지로 가는 링크 버튼 */
+  .dnr1 a.dnr1-btn--link { display: block; text-decoration: none; }
+  .dnr1 a.dnr1-btn--link:hover { opacity: .9; }
+  .dnr1 a.dnr1-btn--link.is-off { background: none; color: var(--soft); border-color: var(--line); cursor: not-allowed; }
+  /* 재고 표: 점 하나 = 있음 */
+  .dnr1 .dnr1-tbl td button { min-width: 44px; }
+  /* 카카오 채널 칸 (쇼피파이 이메일 가입칸 자리) */
+  .dnr-kakao { background: #f7f7f5; padding: 64px 20px; text-align: center; color: var(--ink); }
+  .dnr-kakao__in { max-width: 520px; margin: 0 auto; }
+  .dnr-kakao h2 { margin: 0 0 8px; font: 500 20px/1.35 var(--disp-ko); letter-spacing: -.01em; }
+  .dnr-kakao p { margin: 0 0 20px; font-size: 13px; line-height: 1.6; color: var(--soft); }
+  .dnr-kakao__btn { display: inline-block; padding: 13px 22px; background: var(--ink); color: var(--paper) !important; font: 600 13px/1 var(--disp-ko); text-decoration: none; border-radius: 3px; }
+  .dnr-kakao__btn:hover { opacity: .9; }
+
+</style>
+<div class="dnr-dense">
+<section class="dnr-dense__hero" aria-label="강가 콜라주: 싱글렛을 입고 스트레칭하는 러너">
+    <div class="dnr-dense__art" id="dnrStage">
+      <canvas id="dnrArt" role="img" aria-label="찢어진 종이 왼쪽으로 파란 강물이 반짝이고, 오른쪽 종이 위에는 언덕과 갈대, 흐르는 강이 글자로 그려져 있다"></canvas>
+      <div class="dnr-collage" id="dnrCollage"><img class="dnr-pc" src="https://orsc.run/embed/cafe24-home/collage/dnr-collage-alpine.webp" alt="" width="900" height="1048" data-mobile="off" style="--i:0;--d:.15;--z:1;--x:66%;--y:27.5%;--w:10%;--r:-6deg;--mx:0;--my:0;--mw:0;--mr:0deg">
+        <img class="dnr-pc" src="https://orsc.run/embed/cafe24-home/collage/dnr-collage-map.webp" alt="" width="800" height="979" style="--i:1;--d:.2;--mz:1;--z:1;--x:57%;--y:58%;--w:18%;--r:9deg;--mx:58%;--my:37%;--mw:42%;--mr:7deg">
+        <div class="dnr-pc dnr-walk" aria-hidden="true" style="--i:2;--d:.3;--z:2;--mz:2;--x:64.5%;--y:62%;--w:7.5%;--r:6deg;--mx:84%;--my:57%;--mw:11%;--mr:-14deg;aspect-ratio:743/1475">
+          <img class="dnr-step" src="https://orsc.run/embed/cafe24-home/collage/dnr-collage-footprints-walk.webp" alt="" width="743" height="1475" style="--k:0;clip-path:inset(81.2% 62.4% 0.1% 11.2%)">
+          <img class="dnr-step" src="https://orsc.run/embed/cafe24-home/collage/dnr-collage-footprints-walk.webp" alt="" width="743" height="1475" style="--k:1;clip-path:inset(63.1% 75.1% 18.2% 0.1%)">
+          <img class="dnr-step" src="https://orsc.run/embed/cafe24-home/collage/dnr-collage-footprints-walk.webp" alt="" width="743" height="1475" style="--k:2;clip-path:inset(52.6% 41.5% 30.3% 31.0%)">
+          <img class="dnr-step" src="https://orsc.run/embed/cafe24-home/collage/dnr-collage-footprints-walk.webp" alt="" width="743" height="1475" style="--k:3;clip-path:inset(36.2% 50.7% 45.1% 24.5%)">
+          <img class="dnr-step" src="https://orsc.run/embed/cafe24-home/collage/dnr-collage-footprints-walk.webp" alt="" width="743" height="1475" style="--k:4;clip-path:inset(23.3% 23.4% 59.2% 49.8%)">
+          <img class="dnr-step" src="https://orsc.run/embed/cafe24-home/collage/dnr-collage-footprints-walk.webp" alt="" width="743" height="1475" style="--k:5;clip-path:inset(7.5% 37.0% 73.7% 38.2%)">
+          <img class="dnr-step" src="https://orsc.run/embed/cafe24-home/collage/dnr-collage-footprints-walk.webp" alt="" width="743" height="1475" style="--k:6;clip-path:inset(0.1% 0.3% 81.2% 73.4%)">
+        </div>
+        <img class="dnr-pc" src="https://orsc.run/embed/cafe24-home/collage/dnr-collage-checker.webp" alt="" width="1500" height="281" style="--i:3;--d:.2;--mz:1;--z:1;--x:7%;--y:60.5%;--w:54%;--r:-7deg;--mx:-12%;--my:52%;--mw:120%;--mr:-9deg">
+        <img class="dnr-pc" src="https://orsc.run/embed/cafe24-home/collage/dnr-collage-mountain.webp" alt="산등성이를 달리는 두 사람" width="1272" height="721" style="--i:4;--d:.25;--mz:2;--z:2;--x:7.5%;--y:20.5%;--w:30%;--r:-4deg;--mx:-8%;--my:18%;--mw:48%;--mr:-4deg">
+        <img class="dnr-pc" src="https://orsc.run/embed/cafe24-home/collage/dnr-collage-sun.webp" alt="" width="500" height="507" style="--i:5;--d:.6;--mz:3;--z:3;--x:26.5%;--y:5%;--w:7.5%;--r:12deg;--mx:75%;--my:-1%;--mw:21%;--mr:10deg">
+        <img class="dnr-pc" src="https://orsc.run/embed/cafe24-home/collage/dnr-collage-flower.webp" alt="" width="320" height="316" style="--i:6;--d:.55;--z:4;--mz:4;--x:92%;--y:26%;--w:6.5%;--r:18deg;--mx:85%;--my:43%;--mw:14%;--mr:18deg">
+        <div class="dnr-pc dnr-anim dnr-runners" role="img" aria-label="" style="--i:7;--d:.5;--mz:3;--z:3;--x:4.5%;--y:52.5%;--w:10%;--r:6deg;--mx:1%;--my:62%;--mw:21%;--mr:6deg;aspect-ratio:507/339">
+          <img class="pt run" src="https://orsc.run/embed/cafe24-home/collage/dnr-collage-runners.webp" alt="" width="507" height="339">
+        </div>
+        <img class="dnr-pc" src="https://orsc.run/embed/cafe24-home/collage/dnr-collage-newspaper.webp" alt="Sometimes having no reason is reason enough to run (신문 조각)" width="640" height="546" style="--i:8;--d:.45;--z:3;--mz:4;--x:85%;--y:34%;--w:12.5%;--r:7deg;--mx:72%;--my:26%;--mw:26%;--mr:7deg">
+        <img class="dnr-pc" src="https://orsc.run/embed/cafe24-home/collage/dnr-collage-trackquote.webp" alt="A hill worth climbing, for everyone who starts to run (트랙 문구)" width="1300" height="694" style="--i:9;--d:.4;--z:2;--mz:3;--x:65.5%;--y:8.5%;--w:26%;--r:-5deg;--mx:57%;--my:10%;--mw:45%;--mr:-6deg">
+        <img class="dnr-pc" src="https://orsc.run/embed/cafe24-home/collage/dnr-collage-footprints.webp" alt="" width="600" height="1297" style="--i:10;--d:.5;--mz:2;--z:2;--x:28.5%;--y:74%;--w:7%;--r:-78deg;--mx:1%;--my:77%;--mw:13%;--mr:-60deg">
+        <img class="dnr-pc" src="https://orsc.run/embed/cafe24-home/collage/dnr-collage-badge.webp" alt="we run to run" width="631" height="658" style="--i:11;--d:.55;--z:3;--mz:3;--x:60.5%;--y:17%;--w:9%;--r:-11deg;--mx:-3%;--my:38%;--mw:23%;--mr:-10deg">
+        <img class="dnr-pc" src="https://orsc.run/embed/cafe24-home/collage/dnr-collage-neon.webp" alt="do nut run" width="1072" height="531" style="--i:12;--d:.35;--mz:3;--z:3;--x:3%;--y:10.5%;--w:20%;--r:-8deg;--mx:-2%;--my:9%;--mw:36%;--mr:-8deg">
+        <div class="dnr-dim" aria-hidden="true"></div>
+        <img class="dnr-pc dnr-pc--person" src="https://orsc.run/embed/cafe24-home/collage/dnr-collage-person.webp" alt="clear sky 싱글렛을 입고 스트레칭하는 러너" width="945" height="2000" fetchpriority="high" style="--i:13;--d:.15;--z:5;--x:30.55%;--y:6%;--h:147%;--r:0deg;--mx:11%;--my:17%;--mh:116%;--mr:0deg">
+        <img class="dnr-pc" src="https://orsc.run/embed/cafe24-home/collage/dnr-collage-tagline.webp" alt="Running wear for people who just run — 그냥 뛰는 사람을 위한 러닝웨어" width="1100" height="156" style="--i:14;--d:.35;--mz:4;--z:4;--x:5%;--y:78.5%;--w:24%;--r:-4deg;--mx:8%;--my:1.5%;--mw:60%;--mr:-3deg">
+        <img class="dnr-pc" src="https://orsc.run/embed/cafe24-home/collage/dnr-collage-medal.webp" alt="" width="322" height="408" data-mobile="off" style="--i:15;--d:.7;--mz:3;--z:4;--x:87.5%;--y:1%;--w:5.5%;--r:-6deg;--mx:0;--my:0;--mw:0;--mr:0deg">
+        <div class="dnr-pc dnr-anim dnr-hare" role="img" aria-label="" style="--i:16;--d:.65;--mz:4;--z:4;--x:82.5%;--y:75%;--w:13%;--r:-9deg;--mx:5%;--my:86%;--mw:26%;--mr:-8deg;aspect-ratio:1100/613">
+          <div class="hop">
+            <img class="pt body" src="https://orsc.run/embed/cafe24-home/collage/dnr-collage-hare.webp" alt="" width="1100" height="613">
+            <img class="pt fr" src="https://orsc.run/embed/cafe24-home/collage/dnr-collage-hare.webp" alt="" width="1100" height="613">
+            <img class="pt hd" src="https://orsc.run/embed/cafe24-home/collage/dnr-collage-hare.webp" alt="" width="1100" height="613">
+          </div>
+        </div>
+        <img class="dnr-pc" src="https://orsc.run/embed/cafe24-home/collage/dnr-collage-slogan-stack.webp" alt="i do nut run for something" width="1100" height="1082" style="--i:17;--d:.3;--z:4;--mz:4;--x:67%;--y:38%;--w:18.5%;--r:-4deg;--mx:70.5%;--my:72%;--mw:29.5%;--mr:5deg">
+      </div>
+    </div>
+    <div class="dnr-dense__cap"><span></span><span>set in do nut run</span></div>
+  </section>
+<section class="dnr1 dnr1-pick" id="dnr1" data-c="cs" aria-label="싱글렛 고르기">
+  <div class="dnr1-tint dnr1-tint--cs"></div>
+  <div class="dnr1-tint dnr1-tint--hv"></div>
+  <div class="dnr1-wrap">
+    <div class="dnr1-head">
+      <div>
+        <p class="dnr1-eyebrow">대회용 러닝 싱글렛</p>
+        <h2 class="dnr1-h">한 벌,<br>세 번 고르기.</h2>
+      </div>
+      <div class="dnr1-seg" role="group" aria-label="핏">
+        <button type="button" data-g="w" class="is-on">여성</button>
+        <button type="button" data-g="m">남성</button>
+      </div>
+    </div>
+    <div class="dnr1-grid">
+      <div class="dnr1-stage">
+        <div class="dnr1-stage__main">
+          <div class="dnr1-stage__ph" id="dnr1Ph"></div>
+          <div class="dnr1-stage__tag" id="dnr1Tag"></div>
+          <div class="dnr1-loupe" aria-hidden="true">
+            <div class="dnr1-loupe__img" id="dnr1Loupe"></div>
+            <div class="dnr1-loupe__cap" id="dnr1LoupeCap"></div>
+          </div>
+        </div>
+        <div class="dnr1-thumbs" id="dnr1Thumbs"></div>
+      </div>
+      <div class="dnr1-steps">
+        <div>
+          <div class="dnr1-k">1 · 원단 <span id="dnr1FabricHint"></span></div>
+          <div class="dnr1-two" role="group" aria-label="원단">
+            <button type="button" class="dnr1-opt" data-f="al"><b>Air Light</b><small>비침 걱정 없는 원단.<br><span data-wt>33g</span></small></button>
+            <button type="button" class="dnr1-opt" data-f="as"><b>Air Swift</b><small>바람이 통하는 메시.<br>4방향 스트레치</small></button>
+          </div>
+        </div>
+        <div>
+          <div class="dnr1-k">2 · 색 <span id="dnr1ColourHint"></span></div>
+          <div class="dnr1-two" role="group" aria-label="색">
+            <button type="button" class="dnr1-opt dnr1-opt--c" data-c="cs"><i></i><b>clear sky</b><small>새벽 강 위로 열린 맑은 하늘의 색.</small></button>
+            <button type="button" class="dnr1-opt dnr1-opt--c" data-c="hv"><i></i><b>hairy vetch</b><small>강가 풀숲의 연보라 들꽃에서 가져온 색.</small></button>
+          </div>
+        </div>
+        <div>
+          <div class="dnr1-k">3 · 사이즈 <a href="/article/notice/1/50/" id="dnr1Guide">사이즈 가이드</a></div>
+          <div class="dnr1-sizes" id="dnr1Sizes" role="group" aria-label="사이즈"></div>
+          <p class="dnr1-fitnote" id="dnr1FitNote"></p>
+        </div>
+        <div class="dnr1-buy">
+          <div class="dnr1-buy__line">
+            <span class="dnr1-buy__name" id="dnr1Name"></span>
+            <span class="dnr1-buy__price" id="dnr1Price"></span>
+          </div>
+          <a class="dnr1-btn dnr1-btn--link" id="dnr1Go" href="/product/list.html?cate_no=158">이 사이즈로 구매하기</a>
+          <p class="dnr1-ship"><b>무료배송.</b> 결제 후 1~3일 (영업일), CJ대한통운.</p>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+<section class="dnr1 dnr1-cmp" aria-label="두 원단">
+  <div class="dnr1-wrap">
+    <p class="dnr1-eyebrow">Air Light 또는 Air Swift</p>
+    <h2 class="dnr1-h">두 가지 원단.<br>이렇게 달라요.</h2>
+    <div class="dnr1-cmp__grid">
+      <div class="dnr1-cmp__col">
+        <div class="dnr1-cmp__ph" data-macro="al"></div>
+        <h3>Air Light</h3>
+        <ul>
+          <li>비침 걱정 없는 원단.</li>
+          <li><span data-wt>33g</span> — 물 한 모금보다 가벼운</li>
+          <li>폴리에스터 100% · 80gsm</li>
+        </ul>
+        <blockquote>“확실히 사진과같이 비치는것도 없어서 넘 맘에들에요!!”<cite>두 라인 다 구매 · 여성 L</cite></blockquote>
+        <button type="button" class="dnr1-btn dnr1-btn--ghost" data-jump-f="al">Air Light 고르기</button>
+      </div>
+      <div class="dnr1-cmp__col">
+        <div class="dnr1-cmp__ph" data-macro="as"></div>
+        <h3>Air Swift</h3>
+        <ul>
+          <li>바람이 통하는 메시.</li>
+          <li>4방향 스트레치, 빠른 건조</li>
+          <li>폴리에스터 92% · 스판덱스 8%</li>
+        </ul>
+        <blockquote>“에어라이트와 스위프트 둘중 고민하다가 통기성을 포기할 수 없어 스위프트로 겟! 했습니다”<cite>여성 M</cite></blockquote>
+        <button type="button" class="dnr1-btn dnr1-btn--ghost" data-jump-f="as">Air Swift 고르기</button>
+      </div>
+    </div>
+  </div>
+</section>
+<section class="dnr1 dnr1-left" aria-label="지금 있는 사이즈">
+  <div class="dnr1-wrap">
+    <p class="dnr1-eyebrow">오늘 기준</p>
+    <h2 class="dnr1-h">지금 있는<br>사이즈.</h2>
+    <p class="dnr1-left__lead">● 있음 · — 품절. 사이즈를 누르면 위에서 바로 골라져요.</p>
+    <div class="dnr1-left__grid" id="dnr1Board"></div>
+  </div>
+</section>
+<section class="dnr1 dnr1-rev" aria-label="후기">
+  <div class="dnr1-wrap">
+    <p class="dnr1-eyebrow">상품 사용후기</p>
+    <h2 class="dnr1-h">입고 달린<br>사람들의 말.</h2>
+    <div class="dnr1-rev__row">
+      <figure><p>“땀을 흡수한 이후에도 가벼움이 유지된다는 점이 더 마음에 들었던 싱글렛.”</p><figcaption>Air Light · 168cm / 55kg, M</figcaption></figure>
+      <figure><p>“너무 짧지도 너무 길지도않아 비율이 딱 예뻐보이는 싱글렛입니다.”</p><figcaption>Air Swift · clear sky · 여성</figcaption></figure>
+      <figure><p>“연습 롱런때 더운 날씨였는데 36k까지 쓸림 없이 잘 달렸고요.”</p><figcaption>Air Swift · 175cm, M</figcaption></figure>
+    </div>
+    <a class="dnr1-rev__more" href="/board/review/list.html?board_no=4">후기 전체 보기 →</a>
+  </div>
+</section>
+<section class="dnr1 dnr1-facts" aria-label="배송과 결제">
+  <div class="dnr1-wrap">
+    <dl>
+      <div><dt>배송</dt><dd>무료배송. 결제 후 1~3일 (영업일), CJ대한통운. 제주·도서산간도 추가 배송비 없음.</dd></div>
+      <div><dt>교환·반품</dt><dd>받은 날부터 7일 안에, 배송비 없이.</dd></div>
+      <div><dt>결제</dt><dd>토스페이먼츠 안전결제 (에스크로 가맹점).</dd></div>
+      <div><dt>품절이면?</dt><dd><a href="http://pf.kakao.com/_yWqsX">카카오톡 채널</a>을 추가해 주시면 입고 때 메시지로 알려드려요.</dd></div>
+    </dl>
+  </div>
+</section>
+<section class="dnr-kakao" aria-label="카카오톡 채널">
+  <div class="dnr-kakao__in">
+    <h2>재입고와 새 색, 먼저 알려드려요.</h2>
+    <p>채널을 추가하면 적립금 3,000원을 드려요.</p>
+    <a class="dnr-kakao__btn" href="http://pf.kakao.com/_yWqsX">카카오톡 채널 추가</a>
+  </div>
+</section>
+</div>
+<script>
+/* 쇼피파이 dnr-dense-home 스크립트 1~178줄(첫 화면 그림 + 콜라주). 상품 영역 타자·맨 위로 버튼은 뺌, 끝에 시작 코드만 다시 붙임 */
+
+(function(){
+  const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const INK = '#16191c', PAPER = '#f2f2f0', SHEET = '#f7f7f4', BLUE = '#1f5fd0', RED = '#e3412b';
+  const fontFor = (fs, w) => `${w || 600} ${fs}px "IBM Plex Mono", monospace`;
+  // 값 노이즈
+  const hash = (x, y) => { let h = (x*374761393 + y*668265263) | 0; h = (h ^ (h >>> 13)) * 1274126177; return ((h ^ (h >>> 16)) >>> 0) / 4294967295; };
+  const lerp = (a, b, t) => a + (b-a)*t, sm = t => t*t*(3-2*t);
+  function vnoise(x, y){ const xi = Math.floor(x), yi = Math.floor(y), xf = x-xi, yf = y-yi;
+    return lerp(lerp(hash(xi,yi), hash(xi+1,yi), sm(xf)), lerp(hash(xi,yi+1), hash(xi+1,yi+1), sm(xf)), sm(yf)); }
+  const fbm = (x, y) => (vnoise(x,y)*.55 + vnoise(x*2.1,y*2.1)*.3 + vnoise(x*4.3,y*4.3)*.15);
+
+  /* ---------- 첫 화면: 찢어진 종이 + 강가·흐르는 강·윤슬 (2026-10-21, v4 북한강 배경으로 되돌림) ----------
+     장면 (u,v = 0..1). 강은 오른쪽 위에서 찢어진 가장자리 쪽 왼쪽 아래로 흘러 들어감 → 찢긴 틈의 파란 물과 이어짐.
+     v4와 같은 그림. 글자 러너는 콜라주에 러너 조각이 있어 뺌. 트랙 배경 = sections/dnr-dense-home.v5_track.liquid */
+  const cv = document.getElementById('dnrArt'), ctx = cv.getContext('2d');
+  let W, H, dpr, fs, cw, ch, cols, rows, photo, paper, mask, rim, mctx, rctx, tearAt, glints = [], visible = true, heroDirty = true, compDirty = true, CELLS = [];
+  const riverC = u => .50 + .20*(1-u) + .025*Math.sin(u*7);
+  const riverHalf = u => .045 + .06*(1-u);
+  const ridge = u => .16 + .07*Math.sin(u*4.2 + .6) + .035*Math.sin(u*11.3);
+  const hill = (u, v) => Math.sin(u*9 + v*3) * .5 + fbm(u*6, v*6);
+  // 칸 하나의 글자: 언덕(경사 방향 / \ | _), 갈대(| i l !), 앞쪽 풀(, ' ; " /). 반환 [글자, 종류(h 언덕·하늘 · g 풀 · r 강물), 강 가운데서 거리]
+  function glyph(u, v, c, r){
+    const rc = riverC(u), rh = riverHalf(u), dv = v - rc;
+    if (Math.abs(dv) < rh) return ['', 'r', Math.abs(dv)/rh];                                 // 강물은 움직임 쪽
+    const R = ridge(u);
+    if (v < R) return hash(c, r) > .992 ? ['.', 'h'] : null;                                  // 하늘: 거의 빈 종이
+    if (dv < 0){                                                                              // 강 건너편 언덕
+      const toRiver = (rc - rh) - v;
+      if (toRiver < .035) return ['Ii|l!'[Math.floor(hash(c,r)*5)], 'h'];                     // 물가 갈대
+      const e = .004, h0 = hill(u, v), hx = hill(u+e, v) - h0, hy = hill(u, v+e) - h0;
+      const shade = .35 + .65*Math.min(1, (v - R)/.25);
+      if (hash(c, r+7) > shade*.95 + .1) return null;
+      if (Math.abs(v - R) < .012) return ['_', 'h'];
+      const k = ((Math.atan2(hy, hx) + Math.PI) / Math.PI * 4) | 0;                           // 경사 방향 → 글자
+      return [['-','\\','|','/','-','\\','|','/','-'][k], 'h'];
+    }
+    const below = v - (rc + rh);                                                              // 이쪽 물가·풀밭
+    if (below < .03) return ['~_-.'[Math.floor(hash(c,r)*4)], 'h'];
+    if (hash(c, r+3) > Math.min(1, .25 + below*2.2)) return null;
+    return [",';\"/\\|.,"[Math.floor(hash(c+1, r)*9)], 'g'];
+  }
+  // 포인트 색: 물결 글자의 일부만 파랑, 아주 드물게 빨강 → 전체 글자의 5% 미만
+  const accent = (g, a, b) => { const h = hash(a*7 + 3, b*13 + 5); if ('_~-='.includes(g) && h > .93) return BLUE; if (h < .012) return RED; return INK; };
+  function build(){
+    const cssW = cv.clientWidth || document.documentElement.clientWidth; if (!cssW) return requestAnimationFrame(build);
+    dpr = Math.min(devicePixelRatio || 1, 2);
+    W = cssW; H = Math.round(W * (W < 750 ? 1.45 : .56));
+    cv.width = W*dpr; cv.height = H*dpr; cv.style.height = H + 'px';
+    fs = W < 750 ? 8 : W < 1000 ? 9 : 10;
+    ctx.font = fontFor(fs); cw = ctx.measureText('M').width || fs*.6; ch = fs*1.08;
+    cols = Math.ceil(W/cw); rows = Math.ceil(H/ch);
+    // 찢어진 선: 위 오른쪽 → 아래 왼쪽, 큰 굴곡 + 잔 톱니
+    const base = W < 750 ? [.46, .20] : [.40, .24];
+    tearAt = y => { const v = y/H; return W*(base[0] - (base[0]-base[1])*v) + W*.06*(fbm(v*3.1, 7.7) - .5)*2 + (hash(Math.floor(y/3), 91) - .5)*5; };
+    const mk = s => { const c = document.createElement('canvas'); c.width = Math.round(W*s); c.height = Math.round(H*s); const x = c.getContext('2d'); return [c, x]; };
+    // 파란 강물(찢긴 틈으로 보이는 사진 쪽)
+    let wx; [photo, wx] = mk(dpr); wx.scale(dpr, dpr);
+    const g = wx.createLinearGradient(0, 0, W*.5, H); g.addColorStop(0, '#2b6fd4'); g.addColorStop(.55, '#0f43a8'); g.addColorStop(1, '#0a2f86');
+    wx.fillStyle = g; wx.fillRect(0, 0, W, H);
+    for (let y=0;y<H;y+=2){ for (let x=0;x<W;x+=3){ const n = fbm(x*.006 - y*.002, y*.03); const f = fbm(x*.02 + y*.004, y*.11);
+      const a = Math.max(0, n - .5)*1.4 + Math.max(0, f - .62)*1.6; if (a < .02) continue; wx.fillStyle = `rgba(214,232,255,${Math.min(.75, a).toFixed(3)})`; wx.fillRect(x, y, 3, 1.4); } }
+    const img = wx.getImageData(0, 0, photo.width, photo.height); for (let i=0;i<img.data.length;i+=4){ const k = (Math.random()-.5)*18; img.data[i]+=k; img.data[i+1]+=k; img.data[i+2]+=k; } wx.putImageData(img, 0, 0);
+    glints = []; for (let i=0;i<(W<750?140:260);i++){ const y = Math.random()*H, x = Math.random()*tearAt(y); if (fbm(x*.006 - y*.002, y*.03) < .46) continue; glints.push([x, y, Math.random()*6.28, .6 + Math.random()*1.8, 1 + Math.random()*2.2]); }
+    // 종이 + 글자 풍경
+    let px; [paper, px] = mk(dpr); px.scale(dpr, dpr);
+    px.fillStyle = SHEET; px.fillRect(0, 0, W, H);
+    for (let i=0;i<W*H/90;i++){ px.fillStyle = `rgba(0,0,0,${(Math.random()*.035).toFixed(3)})`; px.fillRect(Math.random()*W, Math.random()*H, 1, 1); }
+    CELLS = [];
+    for (let r=0;r<rows;r++) for (let c=0;c<cols;c++){
+      const x = c*cw, y = r*ch; if (x < tearAt(y) + 10) continue;
+      const t = glyph(x/W, y/H, c, r); if (t) CELLS.push({ x, y, c, r, g: t[0], type: t[1], e: t[2], col: accent(t[0], c, r) });
+    }
+    // 찢긴 가장자리용 마스크·결
+    let mx, rx; [mask, mx] = mk(dpr); [rim, rx] = mk(dpr); mx.scale(dpr, dpr); rx.scale(dpr, dpr); mctx = mx; rctx = rx;
+    paintTear(); heroDirty = true; compDirty = true;
+  }
+  function paintTear(){
+    // 찢긴 틈(파란 물이 보이는 곳)은 마스크에, 종이 섬유 테두리는 rim에
+    mctx.clearRect(0,0,W,H); rctx.clearRect(0,0,W,H);
+    mctx.fillStyle = '#000'; rctx.fillStyle = '#fff';
+    mctx.beginPath(); mctx.moveTo(0,0); for (let y=0;y<=H;y+=3) mctx.lineTo(tearAt(y), y); mctx.lineTo(0,H); mctx.closePath(); mctx.fill();
+    rctx.beginPath(); rctx.moveTo(0,0); for (let y=0;y<=H;y+=3) rctx.lineTo(tearAt(y) - 5 - hash(y,5)*9, y); for (let y=H;y>=0;y-=3) rctx.lineTo(tearAt(y), y); rctx.closePath(); rctx.fill();
+    for (let i=0;i<H*1.2;i++){ const y = Math.random()*H, x0 = tearAt(y) - 4 - Math.random()*12; rctx.strokeStyle = `rgba(255,255,255,${(.4+Math.random()*.5).toFixed(2)})`; rctx.lineWidth = .6;
+      rctx.beginPath(); rctx.moveTo(x0, y); rctx.lineTo(x0 - 2 - Math.random()*5, y + (Math.random()-.5)*4); rctx.stroke(); }
+  }
+  // 문지르면 종이가 찢겨 강물이 드러남 (콜라주 조각은 클릭을 통과시킴)
+  function tear(px, py){
+    if (!mctx) return; const r = W < 750 ? 22 : 34;
+    const blob = (c, rr) => { c.beginPath(); for (let i=0;i<=18;i++){ const a = i/18*Math.PI*2, j = rr*(.75+Math.random()*.4); const xx = px+Math.cos(a)*j, yy = py+Math.sin(a)*j; i ? c.lineTo(xx,yy) : c.moveTo(xx,yy); } c.closePath(); c.fill(); };
+    rctx.fillStyle = '#fff'; blob(rctx, r*1.2); mctx.fillStyle = '#000'; blob(mctx, r); heroDirty = true; compDirty = true;
+  }
+  const at = e => { const b = cv.getBoundingClientRect(); return [e.clientX-b.left, e.clientY-b.top]; };
+  let down = false;
+  cv.addEventListener('pointerdown', e => { down = true; tear(...at(e)); });
+  cv.addEventListener('pointermove', e => { if (down) tear(...at(e)); });
+  addEventListener('pointerup', () => down = false);
+  cv.addEventListener('touchmove', e => { const t = e.touches[0]; tear(...at(t)); }, {passive:true});
+  new IntersectionObserver(es => { visible = es[0].isIntersecting; }).observe(cv);
+  let comp;
+  /* 글자 움직임: 강물 = 줄무늬가 오른쪽 위에서 왼쪽 아래로 흘러가고 윤슬(* +)이 반짝였다 사라짐(v4 그대로).
+     앞쪽 풀 = 바람 물결이 지나가며 / 로 살짝 기울었다 돌아옴. 언덕·갈대는 그대로. 동작 줄이기 설정이면 멈춘 그림 */
+  const FLOW = '~-=_~-.';
+  function glyphAt(cl, t){
+    if (cl.type === 'r'){
+      const s = reduce ? 0 : t*2.2, n = fbm(cl.c*.22 + s, cl.r*.9 + s*.3);
+      if (!reduce && cl.e < .8 && hash(cl.c*3 + Math.floor(t*7 + hash(cl.c, cl.r)*9), cl.r) > .975) return [hash(cl.c, cl.r+1) > .5 ? '*' : '+', INK, 1];
+      if (n < .30 + cl.e*.22) return null;
+      return [FLOW[Math.floor(n*FLOW.length*1.4) % FLOW.length], hash(cl.c + Math.floor(t*.5), cl.r*3) > .955 ? BLUE : INK];
+    }
+    if (cl.type === 'g' && !reduce){ const w = Math.sin(cl.x*.012 + cl.y*.02 - t*.9) + .35*Math.sin(cl.x*.031 - t*.5); if (w > 1.05) return ['/', cl.col]; if (w > .95) return ["'", cl.col]; }
+    return [cl.g, cl.col];
+  }
+  function hero(now){
+    if (!paper) return; const t = (now || 0)/1000;
+    ctx.setTransform(1,0,0,1,0,0); ctx.drawImage(paper, 0, 0);
+    ctx.setTransform(dpr,0,0,dpr,0,0); ctx.textBaseline = 'top';
+    let cur = '', bold = -1;
+    for (const cl of CELLS){ const g = glyphAt(cl, t); if (!g) continue;
+      const b = g[2] ? 1 : 0; if (b !== bold){ bold = b; ctx.font = b ? fontFor(fs+1, 700) : fontFor(fs); }
+      if (g[1] !== cur){ cur = g[1]; ctx.fillStyle = cur; } ctx.fillText(g[0], cl.x, cl.y); }
+    // 찢긴 틈: 파란 물 + 윤슬 반짝임 (반짝임 때문에 매 프레임 합성)
+    comp = comp || document.createElement('canvas'); if (comp.width !== cv.width || comp.height !== cv.height){ comp.width = cv.width; comp.height = cv.height; }
+    const k = comp.getContext('2d'); k.setTransform(1,0,0,1,0,0); k.globalCompositeOperation = 'source-over'; k.clearRect(0,0,comp.width,comp.height);
+    k.drawImage(photo, 0, 0); k.setTransform(dpr,0,0,dpr,0,0);
+    for (const [x, y, ph, sp, sz] of glints){ const a = reduce ? .5 : Math.pow(Math.max(0, Math.sin(t*sp + ph)), 10); if (a < .05) continue;
+      k.fillStyle = `rgba(255,255,255,${a.toFixed(2)})`; k.fillRect(x - sz*2, y - .5, sz*4, 1); k.fillRect(x - .5, y - sz, 1, sz*2); k.fillRect(x - 1, y - 1, 2, 2); }
+    k.setTransform(1,0,0,1,0,0); k.globalCompositeOperation = 'destination-in'; k.drawImage(mask, 0, 0);
+    ctx.setTransform(1,0,0,1,0,0); ctx.drawImage(rim, 0, 0); ctx.drawImage(comp, 0, 0);
+  }
+
+  /* ---------- 콜라주: 조각이 다 준비되면 차례로 붙고, 데스크톱에서는 마우스를 따라 깊이별로 살짝 움직임 ---------- */
+  const col = document.getElementById('dnrCollage'), stageEl = document.getElementById('dnrStage'), pcs = [...col.querySelectorAll('.dnr-pc')];
+  Promise.all(pcs.map(im => im.decode ? im.decode().catch(() => {}) : Promise.resolve())).then(() => col.classList.add('go'));
+  // 따라 움직임: 데스크톱은 마우스, 휴대폰은 문지르는 손가락 위치. 깊이(--d)가 클수록 많이 움직임
+  let modelBusy = false;                                              // 모델이 클릭으로 흔들리는 동안 다른 조각은 멈춤
+  const setPar = (mx, my) => { if (!modelBusy) pcs.forEach(p => { const d = +p.style.getPropertyValue('--d') || 0; p.style.setProperty('--px', (-mx*18*d).toFixed(1) + 'px'); p.style.setProperty('--py', (-my*12*d).toFixed(1) + 'px'); }); };
+  const parAt = (x, y) => { const b = stageEl.getBoundingClientRect(); setPar((x - b.left)/b.width - .5, (y - b.top)/b.height - .5); };
+  if (!reduce){
+    if (matchMedia('(hover: hover) and (pointer: fine)').matches){
+      stageEl.addEventListener('pointermove', e => parAt(e.clientX, e.clientY));
+      stageEl.addEventListener('pointerleave', () => setPar(0, 0));
+    } else {
+      stageEl.addEventListener('touchmove', e => { const t = e.touches[0]; if (t) parAt(t.clientX, t.clientY); }, {passive:true});
+      stageEl.addEventListener('touchend', () => setPar(0, 0), {passive:true});
+    }
+  }
+  /* 가만히 있을 때: 조각마다 다른 주기로 1~3px·1° 안쪽에서 떠다님(모델은 거의 그대로).
+     4~6초마다 모델이 아닌 조각 하나가 바람 맞은 듯 들렸다 내려앉음.
+     스크롤: 뒤쪽 조각일수록 늦게 따라와 깊이가 생김. 맨 앞 슬로건은 그대로(히어로 바닥에 붙어 있게)
+     히어로를 클릭(데스크톱)·탭(휴대폰)하면 모델이 같은 식으로 흔들리고, 그동안 다른 조각은 떠다님·마우스 따라감을 멈춤 */
+  if (!reduce){
+    const FL = pcs.map(p => {
+      const person = p.classList.contains('dnr-pc--person'), z = +p.style.getPropertyValue('--z') || 0, k = person ? .3 : 1, sg = () => Math.random() < .5 ? -1 : 1;
+      return { p, person, front: z >= 7, ax: (1 + Math.random()*2)*k*sg(), ay: (1.5 + Math.random()*1.5)*k*sg(), ar: (.3 + Math.random()*.6)*(person ? .25 : 1)*sg(),
+        tx: 5 + Math.random()*4, ty: 6 + Math.random()*4, tr: 7 + Math.random()*4, ph: Math.random()*6.283,
+        sd: z >= 7 ? 0 : person ? .035 : .06 + (4 - Math.min(z, 4))*.012 };                  // 스크롤 깊이(히어로 높이 대비)
+    });
+    const model = FL.find(f => f.person);
+    let heroOn = true, fl = null, nextFl = 2.5, tf = 0, tPrev = 0;          // tf = 떠다님 시계(모델이 흔들리는 동안 멈춰서 다시 움직일 때 튀지 않음)
+    stageEl.addEventListener('click', () => { if (!model) return; const t = performance.now()/1000; fl = { f: model, t0: t, solo: true }; nextFl = t + .6 + 4 + Math.random()*2; });
+    new IntersectionObserver(es => { heroOn = es[0].isIntersecting; }).observe(stageEl);
+    const anim = now => {
+      requestAnimationFrame(anim); const t = now/1000, dt = tPrev ? Math.min(.1, t - tPrev) : 0; tPrev = t; if (!heroOn) return;
+      const solo = !!(fl && fl.solo); modelBusy = solo; if (!solo) tf += dt;
+      const hh = stageEl.offsetHeight, s = Math.max(0, Math.min(1, -stageEl.getBoundingClientRect().top / hh));
+      if (!fl && t > nextFl){ const c = FL.filter(f => !f.person); fl = { f: c[Math.floor(Math.random()*c.length)], t0: t }; nextFl = t + 4 + Math.random()*2; }
+      for (const f of FL){
+        // 맨 앞 슬로건은 아래로만 흔들림 → 히어로 바닥에서 떨어지지 않음
+        const wy = Math.sin(tf*6.283/f.ty + f.ph*1.7), fy = f.front ? Math.abs(f.ay)*(.5 + .5*wy) : f.ay*wy;
+        let x = f.ax*Math.sin(tf*6.283/f.tx + f.ph), y = fy + f.sd*hh*s, r = f.ar*Math.sin(tf*6.283/f.tr + f.ph*.6), sc = 1;
+        if (fl && fl.f === f){ const u = (t - fl.t0)/(fl.solo ? .6 : 1.2);
+          if (u >= 1) fl = null; else { const e = Math.sin(Math.PI*u); r += Math.sin(u*6.283*(fl.solo ? 1.25 : 2.5))*(1 - u)*1.8; if (!f.front) y -= 4*e; sc = 1 + .025*e; } }
+        f.p.style.transform = `translate(${x.toFixed(2)}px, ${y.toFixed(2)}px) rotate(${r.toFixed(3)}deg) scale(${sc.toFixed(4)})`;
+      }
+    };
+    requestAnimationFrame(anim);
+  }
+  /* 시작·창 크기 변경 (쇼피파이 원본 329~332줄에서 상품 영역 field·progress만 뺌) */
+  let last = 0;
+  function loop(t){ if (t - last > 45){ last = t; if (visible && (heroDirty || !reduce)){ heroDirty = false; hero(t); } } if (!reduce) requestAnimationFrame(loop); }
+  function start(){ build(); if (reduce) hero(); else loop(0); }
+  (document.fonts ? document.fonts.ready : Promise.resolve()).then(start);
+  let rt, lw = innerWidth; addEventListener('resize', () => { if (innerWidth === lw) return; lw = innerWidth; clearTimeout(rt); rt = setTimeout(() => { build(); if (reduce) hero(); }, 200); });
+})();
+
+/* 카페24 홈 "한 벌, 세 번 고르기" (2026-12-21)
+   쇼피파이 snippets/dnr-one-singlet.liquid 스크립트를 카페24용으로 옮김.
+   - 담기 대신 고른 상품의 상세 페이지로 넘김 (?dnr_size=S). 상세 페이지가 이 값을 받아 사이즈를 미리 고르는 건 상세 페이지 작업 때.
+   - 카페24 화면에는 남은 수량이 없고 품절 여부만 있음 → 사이즈마다 있음/품절만 표시.
+     품절 여부와 가격은 상세 페이지 HTML의 option_stock_data·product_price를 읽어 옴(페이지가 열린 뒤 8개를 한꺼번에).
+     읽기에 실패하면 모두 '있음'으로 둠 — 상세 페이지에서 품절이면 어차피 담기가 막힘.
+   - IMG = 사진 위치. 빌드 때 채움. */
+(function () {
+  var root = document.getElementById('dnr1');
+  if (!root) return;
+  var IMG = 'https://orsc.run/embed/cafe24-home/p/';
+  /* 카페24 상품번호 · 가격(읽어 오기 전 기본값) · 사이즈 */
+  var P = {
+    al_cs_w: { no: 53, price: 52000, sizes: ['S', 'M', 'L'] },
+    as_cs_w: { no: 54, price: 49000, sizes: ['S', 'M', 'L'] },
+    al_cs_m: { no: 55, price: 52000, sizes: ['M', 'L', 'XL'] },
+    as_cs_m: { no: 56, price: 49000, sizes: ['M', 'L', 'XL'] },
+    al_hv_w: { no: 57, price: 52000, sizes: ['S', 'M', 'L'] },
+    as_hv_w: { no: 58, price: 49000, sizes: ['S', 'M', 'L'] },
+    al_hv_m: { no: 59, price: 52000, sizes: ['M', 'L', 'XL'] },
+    as_hv_m: { no: 60, price: 49000, sizes: ['M', 'L', 'XL'] }
+  };
+  var IMGEXT = { worn: '.jpg', model: '.webp', back: '.webp', flat: '.jpg' };
+  var F = { al: 'Air Light', as: 'Air Swift' }, C = { cs: 'clear sky', hv: 'hairy vetch' }, G = { w: '여성', m: '남성' };
+  var $ = function (q) { return document.querySelector(q); };
+  var $$ = function (q) { return [].slice.call(document.querySelectorAll(q)); };
+  var won = function (n) { return String(n).replace(/\B(?=(\d{3})+(?!\d))/g, ',') + '원'; };
+  Object.keys(P).forEach(function (k) { P[k].out = {}; });
+
+  var fit = 'w';
+  try {
+    var qf = new URLSearchParams(location.search).get('fit');
+    if (qf === 'men' || qf === 'women') localStorage.setItem('dnr_fit', qf);
+    if ((localStorage.getItem('dnr_fit') || 'women') === 'men') fit = 'm';
+  } catch (e) {}
+  var s = { f: 'al', c: 'cs', g: fit, size: null, shot: 0 };
+  /* 광고 랜딩용: ?line=air-swift|air-light & ?colour=hairy-vetch|clear-sky */
+  try { var qs = new URLSearchParams(location.search), ql = qs.get('line'), qc = qs.get('colour'); if (ql === 'air-swift') s.f = 'as'; if (ql === 'air-light') s.f = 'al'; if (qc === 'hairy-vetch') s.c = 'hv'; if (qc === 'clear-sky') s.c = 'cs'; } catch (e) {}
+
+  function key(f, c, g) { return (f || s.f) + '_' + (c || s.c) + '_' + (g || s.g); }
+  function ok(k, t) { var p = P[k]; return !!p && p.sizes.indexOf(t) >= 0 && !p.out[t]; }
+  function url(k, t) { return '/product/detail.html?product_no=' + P[k].no + (t ? '&dnr_size=' + encodeURIComponent(t) : ''); }
+  function shots(k) {
+    var order = k.slice(-1) === 'w' ? ['worn', 'model', 'back', 'flat'] : ['model', 'worn', 'back', 'flat'];
+    return order.map(function (n) { return [IMG + k + '_' + n + IMGEXT[n], IMG + k + '_' + n + '_s' + IMGEXT[n]]; });
+  }
+  function show(box, id, src, alt) {
+    var hit = null;
+    [].forEach.call(box.children, function (im) { var on = im.getAttribute('data-id') === id; im.classList.toggle('is-on', on); if (on) hit = im; });
+    if (!hit && src) { hit = new Image(); hit.alt = alt || ''; hit.setAttribute('data-id', id); hit.src = src; box.appendChild(hit); requestAnimationFrame(function () { hit.classList.add('is-on'); }); }
+  }
+
+  function board() {
+    var grid = $('#dnr1Board'); if (!grid) return; var html = '';
+    ['w', 'm'].forEach(function (g) {
+      var sizes = P['al_cs_' + g].sizes;
+      html += '<table class="dnr1-tbl"><caption>' + G[g] + '</caption><thead><tr><th></th>' + sizes.map(function (z) { return '<th>' + z + '</th>'; }).join('') + '</tr></thead><tbody>';
+      ['al_cs', 'al_hv', 'as_cs', 'as_hv'].forEach(function (fc) {
+        var k = fc + '_' + g, f = fc.slice(0, 2), c = fc.slice(3);
+        html += '<tr><th scope="row">' + F[f] + '<br>' + C[c] + '</th>' + sizes.map(function (z) {
+          var y = ok(k, z);
+          return '<td><button type="button" ' + (y ? '' : 'disabled ') + 'data-pick="' + [f, c, g, z].join(',') + '" aria-label="' + F[f] + ', ' + C[c] + ', ' + G[g] + ' ' + z + ': ' + (y ? '있음' : '품절') + '">' + (y ? '<i class="dnr1-dot dnr1-dot--' + c + '"></i>' : '—') + '</button></td>';
+        }).join('') + '</tr>';
+      });
+      html += '</tbody></table>';
+    });
+    grid.innerHTML = html;
+  }
+
+  function render() {
+    var k = key(), p = P[k];
+    if (!s.size || !ok(k, s.size)) { s.size = null; p.sizes.forEach(function (t) { if (!s.size && ok(k, t)) s.size = t; }); }
+    root.setAttribute('data-c', s.c);
+    var sh = shots(k); if (s.shot >= sh.length) s.shot = 0;
+    show($('#dnr1Ph'), k + ':' + s.shot, sh[s.shot][0], G[s.g] + ' ' + F[s.f] + ' 싱글렛, ' + C[s.c]);
+    var mk = s.f + '_' + s.c;
+    show($('#dnr1Loupe'), mk, IMG + 'macro_' + mk + '.jpg', '');
+    $$('.dnr1-cmp__ph').forEach(function (box) { var m = box.getAttribute('data-macro') + '_' + s.c; show(box, m, IMG + 'macro_' + m + '.jpg', F[m.slice(0, 2)] + ' 원단 확대'); });
+    $('#dnr1Tag').textContent = F[s.f] + ' · ' + C[s.c];
+    $('#dnr1LoupeCap').textContent = s.f === 'al' ? '안 비침' : '메시';
+    $('#dnr1Thumbs').innerHTML = sh.map(function (im, i) { return '<button type="button" data-shot="' + i + '" class="' + (i === s.shot ? 'is-on' : '') + '" aria-label="사진 ' + (i + 1) + '"><img src="' + im[1] + '" alt="" loading="lazy" width="100" height="100"></button>'; }).join('');
+    $$('#dnr1 [data-f]').forEach(function (b) { b.classList.toggle('is-on', b.getAttribute('data-f') === s.f); });
+    $$('#dnr1 .dnr1-opt[data-c]').forEach(function (b) { b.classList.toggle('is-on', b.getAttribute('data-c') === s.c); });
+    $$('#dnr1 [data-g]').forEach(function (b) { b.classList.toggle('is-on', b.getAttribute('data-g') === s.g); });
+    $$('.dnr1 [data-wt]').forEach(function (w) { w.textContent = s.g === 'm' ? '42g' : '33g'; });
+    $('#dnr1FabricHint').textContent = won(p.price);
+    $('#dnr1ColourHint').textContent = C[s.c];
+    $('#dnr1Sizes').innerHTML = p.sizes.map(function (t) {
+      var y = ok(k, t);
+      return '<button type="button" class="dnr1-size' + (t === s.size ? ' is-on' : '') + '" data-size="' + t + '"' + (y ? '' : ' disabled') + '><b>' + t + '</b><small>' + (y ? '있음' : '품절') + '</small></button>';
+    }).join('');
+    $('#dnr1FitNote').textContent = s.g === 'w' ? '모델 165cm · S 착용' : '모델 175cm · M 착용';
+    $('#dnr1Name').textContent = F[s.f] + ' · ' + C[s.c] + ' · ' + G[s.g] + (s.size ? ' ' + s.size : '');
+    $('#dnr1Price').textContent = won(p.price);
+    var go = $('#dnr1Go');
+    go.href = url(k, s.size);
+    go.textContent = s.size ? '이 사이즈로 구매하기' : '이 핏은 품절 — 다른 색을 골라 보세요';
+    go.classList.toggle('is-off', !s.size);
+  }
+
+  /* 품절·가격 읽기: 상세 페이지 HTML의 option_stock_data(사이즈별 is_selling·stock_number)와 product_price */
+  function load() {
+    var keys = Object.keys(P);
+    Promise.all(keys.map(function (k) {
+      return fetch(url(k), { credentials: 'same-origin' }).then(function (r) { return r.ok ? r.text() : ''; }).then(function (h) {
+        var pr = h.match(/product_price\s*=\s*'?(\d+)/); if (pr) P[k].price = +pr[1];
+        var m = h.match(/option_stock_data\s*=\s*'(.*?)';/); if (!m) return;
+        var d = JSON.parse(m[1].replace(/\\"/g, '"').replace(/\\\\/g, '\\'));
+        Object.keys(d).forEach(function (id) {
+          var v = d[id], t = v.option_value;
+          if (v.is_display === 'F') { P[k].sizes = P[k].sizes.filter(function (x) { return x !== t; }); return; }
+          P[k].out[t] = v.is_selling === 'F' || (v.stock_number !== null && v.stock_number !== undefined && +v.stock_number <= 0);
+        });
+      }).catch(function () {});
+    })).then(function () { board(); render(); });
+  }
+
+  document.addEventListener('click', function (e) {
+    var b = e.target.closest ? e.target.closest('.dnr1 button') : null; if (!b || b.disabled) return;
+    var a = function (n) { return b.getAttribute(n); };
+    if (a('data-f')) { s.f = a('data-f'); s.shot = 0; }
+    else if (a('data-c') && b.classList.contains('dnr1-opt')) { s.c = a('data-c'); s.shot = 0; }
+    else if (a('data-g')) { s.g = a('data-g'); s.size = null; s.shot = 0; try { localStorage.setItem('dnr_fit', s.g === 'm' ? 'men' : 'women'); } catch (err) {} }
+    else if (a('data-size')) { s.size = a('data-size'); }
+    else if (a('data-shot')) { s.shot = +a('data-shot'); }
+    else if (a('data-jump-f')) { s.f = a('data-jump-f'); s.shot = 0; root.scrollIntoView({ behavior: 'smooth' }); }
+    else if (a('data-pick')) { var x = a('data-pick').split(','); s.f = x[0]; s.c = x[1]; s.g = x[2]; s.size = x[3]; s.shot = 0; root.scrollIntoView({ behavior: 'smooth' }); }
+    else return;
+    render();
+  });
+  $('#dnr1Go').addEventListener('click', function (e) { if (!s.size) e.preventDefault(); });
+  board();
+  render();
+  if (document.readyState === 'complete') load(); else window.addEventListener('load', load);
+})();
+
+</script>
