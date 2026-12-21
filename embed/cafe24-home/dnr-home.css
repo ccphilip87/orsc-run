@@ -212,3 +212,6 @@
   .dnr-kakao__btn:hover { opacity: .9; }
   /* 카페24 기본 스타일이 caption을 숨김(display:none) → 표 제목(여성·남성) 다시 보이게 */
   .dnr1 .dnr1-tbl caption { display: table-caption !important; }
+  /* 한글이 고정폭 글꼴(IBM Plex Mono)에 섞이면 띄어쓰기만 고정폭이라 낱말 사이가 벌어짐 → 띄어쓰기 한 글자만 시스템 한글 글꼴로 */
+  @font-face { font-family: 'DnrSpace'; src: local('Apple SD Gothic Neo'), local('AppleSDGothicNeo-Regular'), local('Malgun Gothic'), local('Noto Sans KR'), local('NotoSansKR-Regular'), local('Roboto'), local('Arial'); unicode-range: U+0020; }
+  .dnr-dense .dnr1, .dnr-dense .dnr-kakao { --mono: 'DnrSpace', 'IBM Plex Mono', 'Pretendard Variable', Pretendard, ui-monospace, Menlo, monospace; }

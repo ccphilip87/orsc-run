@@ -286,7 +286,16 @@
   }
 
   /* 품절·가격 읽기: 상세 페이지 HTML의 option_stock_data(사이즈별 is_selling·stock_number)와 product_price */
+  // 재고 읽기: 상세 8쪽(약 410KB)을 읽으므로 같은 창에서는 5분 동안 다시 쓰기
+  var CK = 'dnr_stock_v1';
   function load() {
+    try {
+      var c = JSON.parse(sessionStorage.getItem(CK) || 'null');
+      if (c && Date.now() - c.t < 300000) {
+        Object.keys(c.p).forEach(function (k) { if (P[k]) { P[k].price = c.p[k].price; P[k].out = c.p[k].out; P[k].sizes = c.p[k].sizes; } });
+        board(); render(); return;
+      }
+    } catch (err) {}
     var keys = Object.keys(P);
     Promise.all(keys.map(function (k) {
       return fetch(url(k), { credentials: 'same-origin' }).then(function (r) { return r.ok ? r.text() : ''; }).then(function (h) {
@@ -299,7 +308,10 @@
           P[k].out[t] = v.is_selling === 'F' || (v.stock_number !== null && v.stock_number !== undefined && +v.stock_number <= 0);
         });
       }).catch(function () {});
-    })).then(function () { board(); render(); });
+    })).then(function () {
+      board(); render();
+      try { var o = {}; Object.keys(P).forEach(function (k) { o[k] = { price: P[k].price, out: P[k].out, sizes: P[k].sizes }; }); sessionStorage.setItem(CK, JSON.stringify({ t: Date.now(), p: o })); } catch (err) {}
+    });
   }
 
   document.addEventListener('click', function (e) {

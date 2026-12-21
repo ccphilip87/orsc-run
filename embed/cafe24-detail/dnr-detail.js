@@ -6,6 +6,7 @@
   var no = (typeof iProductNo !== 'undefined' && iProductNo) || +((location.search.match(/product_no=(\d+)/) || [])[1]);
   var P = { 53: ['L', 'W'], 54: ['S', 'W'], 55: ['L', 'M'], 56: ['S', 'M'], 57: ['L', 'W'], 58: ['S', 'W'], 59: ['L', 'M'], 60: ['S', 'M'] };
   var p = P[no];
+  if (!p) return; // 싱글렛 8개만. 다른 상품(옵션이 여러 개일 수 있음)은 카페24 기본 그대로
   var $ = window.jQuery;
 
   // 1. 사이즈 버튼
@@ -63,6 +64,8 @@
     ['연습 롱런때 더운 날씨였는데 36k까지 쓸림 없이 잘 달렸고요.', 'Air Swift · 175cm, M'],
     ['에어라이트와 스위프트 둘중 고민하다가 통기성을 포기할 수 없어 스위프트로 겟! 했습니다', 'Air Swift · 여성 M']
   ];
+  var line = p[0] === 'L' ? 'Air Light' : 'Air Swift';
+  R.sort(function (a, b) { return (b[1].indexOf(line) === 0) - (a[1].indexOf(line) === 0); }); // 지금 보는 라인 후기 먼저
   var head = document.querySelector('.headingArea');
   if (head) {
     var i = 0, card = document.createElement('div');
@@ -78,7 +81,7 @@
   }
 
   // 3. 담기 버튼 아래 접는 안내 칸
-  if (p) {
+  {
     var L = p[0] === 'L', W = p[1] === 'W';
     var wt = L ? (W ? '33g(여성 S)' : '42g(남성 M)') : (W ? '39g(여성 S)' : '49g(남성 M)');
     var info = L ? ['폴리에스터 100%', '약 ' + wt, '선명한 색, 부드러운 신축', '옆선 없음']

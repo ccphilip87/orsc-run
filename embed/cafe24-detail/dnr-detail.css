@@ -26,3 +26,5 @@
 .dnr-rv__c a{color:#888;text-decoration:underline;margin-left:6px}
 .dnr-rv__nav{position:absolute;top:50%;transform:translateY(-50%);width:28px;height:28px;border:0;background:none;font-size:18px;color:#333;cursor:pointer}
 .dnr-rv__nav--p{left:8px}.dnr-rv__nav--n{right:8px}
+/* 스킨 템플릿에 남은 "텍스트 적용" 말풍선(모바일 아래 구매하기 버튼) 숨김 — 라이브 스킨에도 있음 */
+.actionBuy.goOrder > i{display:none!important}
