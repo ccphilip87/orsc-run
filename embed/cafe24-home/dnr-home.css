@@ -210,3 +210,5 @@
   .dnr-kakao p { margin: 0 0 20px; font-size: 13px; line-height: 1.6; color: var(--soft); }
   .dnr-kakao__btn { display: inline-block; padding: 13px 22px; background: var(--ink); color: var(--paper) !important; font: 600 13px/1 var(--disp-ko); text-decoration: none; border-radius: 3px; }
   .dnr-kakao__btn:hover { opacity: .9; }
+  /* 카페24 기본 스타일이 caption을 숨김(display:none) → 표 제목(여성·남성) 다시 보이게 */
+  .dnr1 .dnr1-tbl caption { display: table-caption !important; }
