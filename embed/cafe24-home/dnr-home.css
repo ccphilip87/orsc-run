@@ -198,9 +198,6 @@
   .dnr-dense .dnr1 { --disp: var(--disp-ko); }
   .dnr-dense, .dnr-dense * { word-break: keep-all; }
   /* 담기 대신 상세 페이지로 가는 링크 버튼 */
-  .dnr1 a.dnr1-btn--link { display: block; text-decoration: none; }
-  .dnr1 a.dnr1-btn--link:hover { opacity: .9; }
-  .dnr1 a.dnr1-btn--link.is-off { background: none; color: var(--soft); border-color: var(--line); cursor: not-allowed; }
   /* 재고 표: 점 하나 = 있음 */
   .dnr1 .dnr1-tbl td button { min-width: 44px; }
   /* 카카오 채널 칸 (쇼피파이 이메일 가입칸 자리) */
@@ -215,3 +212,5 @@
   /* 한글이 고정폭 글꼴(IBM Plex Mono)에 섞이면 띄어쓰기만 고정폭이라 낱말 사이가 벌어짐 → 띄어쓰기 한 글자만 시스템 한글 글꼴로 */
   @font-face { font-family: 'DnrSpace'; src: local('Apple SD Gothic Neo'), local('AppleSDGothicNeo-Regular'), local('Malgun Gothic'), local('Noto Sans KR'), local('NotoSansKR-Regular'), local('Roboto'), local('Arial'); unicode-range: U+0020; }
   .dnr-dense .dnr1, .dnr-dense .dnr-kakao { --mono: 'DnrSpace', 'IBM Plex Mono', 'Pretendard Variable', Pretendard, ui-monospace, Menlo, monospace; }
+  /* 담기 뒤 안내 줄의 링크 */
+  .dnr1 .dnr1-msg a { color: inherit; text-decoration: underline; text-underline-offset: 3px; white-space: nowrap; }

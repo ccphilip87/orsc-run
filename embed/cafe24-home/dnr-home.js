@@ -185,9 +185,11 @@
   let rt, lw = innerWidth; addEventListener('resize', () => { if (innerWidth === lw) return; lw = innerWidth; clearTimeout(rt); rt = setTimeout(() => { build(); if (reduce) hero(); }, 200); });
 })();
 
-/* 카페24 홈 "한 벌, 세 번 고르기" (2026-12-21)
+/* 카페24 홈 "나에게 맞는 싱글렛 찾기" (2026-12-21)
    쇼피파이 snippets/dnr-one-singlet.liquid 스크립트를 카페24용으로 옮김.
-   - 담기 대신 고른 상품의 상세 페이지로 넘김 (?dnr_size=S). 상세 페이지가 이 값을 받아 사이즈를 미리 고르는 건 상세 페이지 작업 때.
+   - 버튼 두 개(쇼피파이처럼): "상세 페이지 보기"(?dnr_size=S, 상세가 사이즈를 미리 고름) · "장바구니 담기".
+   - 담기는 카페24 상세의 장바구니 버튼이 보내는 것과 같은 요청(POST /exec/front/order/basket/)을 홈에서 보냄.
+     카페24 공개 API가 아니라 내부 주소라 카페24가 바꾸면 깨질 수 있음 → 실패하면 안내 문구와 상세 페이지 링크, 사이즈 코드를 못 읽었으면 상세 페이지로 넘김.
    - 카페24 화면에는 남은 수량이 없고 품절 여부만 있음 → 사이즈마다 있음/품절만 표시.
      품절 여부와 가격은 상세 페이지 HTML의 option_stock_data·product_price를 읽어 옴(페이지가 열린 뒤 8개를 한꺼번에).
      읽기에 실패하면 모두 '있음'으로 둠 — 상세 페이지에서 품절이면 어차피 담기가 막힘.
@@ -212,7 +214,7 @@
   var $ = function (q) { return document.querySelector(q); };
   var $$ = function (q) { return [].slice.call(document.querySelectorAll(q)); };
   var won = function (n) { return String(n).replace(/\B(?=(\d{3})+(?!\d))/g, ',') + '원'; };
-  Object.keys(P).forEach(function (k) { P[k].out = {}; });
+  Object.keys(P).forEach(function (k) { P[k].out = {}; P[k].code = {}; });
 
   var fit = 'w';
   try {
@@ -279,20 +281,21 @@
     $('#dnr1FitNote').textContent = s.g === 'w' ? '모델 165cm · S 착용' : '모델 175cm · M 착용';
     $('#dnr1Name').textContent = F[s.f] + ' · ' + C[s.c] + ' · ' + G[s.g] + (s.size ? ' ' + s.size : '');
     $('#dnr1Price').textContent = won(p.price);
-    var go = $('#dnr1Go');
-    go.href = url(k, s.size);
-    go.textContent = s.size ? '이 사이즈로 구매하기' : '이 핏은 품절 — 다른 색을 골라 보세요';
-    go.classList.toggle('is-off', !s.size);
+    $('#dnr1Details').href = url(k, s.size);
+    var add = $('#dnr1Add');
+    add.disabled = !s.size || !!s.busy;
+    add.classList.toggle('is-busy', !!s.busy);
+    add.textContent = s.busy ? '담는 중…' : s.size ? '장바구니 담기' : '이 핏은 품절 — 다른 색을 골라 보세요';
   }
 
   /* 품절·가격 읽기: 상세 페이지 HTML의 option_stock_data(사이즈별 is_selling·stock_number)와 product_price */
   // 재고 읽기: 상세 8쪽(약 410KB)을 읽으므로 같은 창에서는 5분 동안 다시 쓰기
-  var CK = 'dnr_stock_v1';
+  var CK = 'dnr_stock_v2';
   function load() {
     try {
       var c = JSON.parse(sessionStorage.getItem(CK) || 'null');
       if (c && Date.now() - c.t < 300000) {
-        Object.keys(c.p).forEach(function (k) { if (P[k]) { P[k].price = c.p[k].price; P[k].out = c.p[k].out; P[k].sizes = c.p[k].sizes; } });
+        Object.keys(c.p).forEach(function (k) { if (P[k]) { P[k].price = c.p[k].price; P[k].out = c.p[k].out; P[k].sizes = c.p[k].sizes; P[k].code = c.p[k].code || {}; } });
         board(); render(); return;
       }
     } catch (err) {}
@@ -304,19 +307,61 @@
         var d = JSON.parse(m[1].replace(/\\"/g, '"').replace(/\\\\/g, '\\'));
         Object.keys(d).forEach(function (id) {
           var v = d[id], t = v.option_value;
+          P[k].code[t] = id;
           if (v.is_display === 'F') { P[k].sizes = P[k].sizes.filter(function (x) { return x !== t; }); return; }
           P[k].out[t] = v.is_selling === 'F' || (v.stock_number !== null && v.stock_number !== undefined && +v.stock_number <= 0);
         });
       }).catch(function () {});
     })).then(function () {
       board(); render();
-      try { var o = {}; Object.keys(P).forEach(function (k) { o[k] = { price: P[k].price, out: P[k].out, sizes: P[k].sizes }; }); sessionStorage.setItem(CK, JSON.stringify({ t: Date.now(), p: o })); } catch (err) {}
+      try { var o = {}; Object.keys(P).forEach(function (k) { o[k] = { price: P[k].price, out: P[k].out, sizes: P[k].sizes, code: P[k].code }; }); sessionStorage.setItem(CK, JSON.stringify({ t: Date.now(), p: o })); } catch (err) {}
     });
+  }
+
+  /* 장바구니 담기 */
+  var PRE = (location.pathname.match(/^\/skin-skin\d+/) || [''])[0]; // 디자인 미리보기 주소(/skin-skin19/…)에서도 같은 스킨으로
+  function msg(html) { $('#dnr1Msg').innerHTML = html; }
+  function esc(t) { return String(t).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); }
+  function count() {
+    fetch(PRE + '/exec/front/manage/async?module=BasketProduct&path_role=ORDER_BASKET&EC_MOBILE=false', { credentials: 'same-origin' })
+      .then(function (r) { return r.json(); })
+      .then(function (j) { var n = (j.BasketProduct || []).length; $$('.EC-Layout-Basket-count').forEach(function (e) { e.textContent = n; }); })
+      .catch(function () {});
+  }
+  function addCart() {
+    var k = key(), t = s.size, code = t && P[k].code[t];
+    if (!t || s.busy) return;
+    if (!code) { location.href = url(k, t); return; } // 사이즈 코드를 아직 못 읽었으면 상세 페이지에서 담기
+    s.busy = true; msg(''); render();
+    var f = new URLSearchParams(), put = function (a, b) { f.append(a, b); };
+    put('command', 'add'); put('product_no', P[k].no); put('selected_item[]', '1||' + code); put('option1', code);
+    put('optionids[]', 'option1'); put('needed[]', 'option1'); put('option_type', 'T'); put('has_option', 'T');
+    put('quantity', 1); put('product_min', 1); put('product_max', -1); put('product_max_type', 'F'); put('product_price', P[k].price);
+    put('basket_type', 'A0000'); put('delvType', 'A'); put('prd_detail_ship_type', 'P'); put('redirect', 1);
+    put('main_cate_no', 0); put('display_group', 0); put('is_individual', 'F'); put('is_direct_buy', 'F'); put('is_cultural_tax', 'F');
+    put('relation_product', 'yes'); put('order_login_skip_entry', 'T');
+    fetch(PRE + '/exec/front/order/basket/', { method: 'POST', credentials: 'same-origin',
+      headers: { 'Content-Type': 'application/x-www-form-urlencoded; charset=UTF-8', 'X-Requested-With': 'XMLHttpRequest' }, body: f.toString() })
+      .then(function (r) { return r.json(); })
+      .then(function (j) {
+        s.busy = false;
+        if (+j.result !== 0) {
+          var why = String(j.alertMSG || '').split('\n')[0].trim() || '담지 못했습니다.';
+          msg(esc(why) + ' <a href="' + url(k, t) + '">상세 페이지에서 담기 →</a>');
+          render(); return;
+        }
+        msg('담았습니다 — ' + esc($('#dnr1Name').textContent) + '. <a href="' + PRE + '/order/basket.html">장바구니 보기 →</a>');
+        render(); count();
+        try { if (window.fbq) fbq('track', 'AddToCart', { content_ids: [String(P[k].no)], content_type: 'product', value: P[k].price, currency: 'KRW' }); } catch (err) {}
+        try { if (window.gtag) gtag('event', 'add_to_cart', { currency: 'KRW', value: P[k].price, items: [{ item_id: String(P[k].no), item_name: F[s.f] + ' ' + C[s.c] + ' ' + G[s.g], item_variant: t, price: P[k].price, quantity: 1 }] }); } catch (err) {}
+      })
+      .catch(function () { s.busy = false; msg('담지 못했습니다. <a href="' + url(k, t) + '">상세 페이지에서 담기 →</a>'); render(); });
   }
 
   document.addEventListener('click', function (e) {
     var b = e.target.closest ? e.target.closest('.dnr1 button') : null; if (!b || b.disabled) return;
     var a = function (n) { return b.getAttribute(n); };
+    if (b.id === 'dnr1Add') { addCart(); return; }
     if (a('data-f')) { s.f = a('data-f'); s.shot = 0; }
     else if (a('data-c') && b.classList.contains('dnr1-opt')) { s.c = a('data-c'); s.shot = 0; }
     else if (a('data-g')) { s.g = a('data-g'); s.size = null; s.shot = 0; try { localStorage.setItem('dnr_fit', s.g === 'm' ? 'men' : 'women'); } catch (err) {} }
@@ -325,9 +370,9 @@
     else if (a('data-jump-f')) { s.f = a('data-jump-f'); s.shot = 0; root.scrollIntoView({ behavior: 'smooth' }); }
     else if (a('data-pick')) { var x = a('data-pick').split(','); s.f = x[0]; s.c = x[1]; s.g = x[2]; s.size = x[3]; s.shot = 0; root.scrollIntoView({ behavior: 'smooth' }); }
     else return;
+    msg('');
     render();
   });
-  $('#dnr1Go').addEventListener('click', function (e) { if (!s.size) e.preventDefault(); });
   board();
   render();
   if (document.readyState === 'complete') load(); else window.addEventListener('load', load);
