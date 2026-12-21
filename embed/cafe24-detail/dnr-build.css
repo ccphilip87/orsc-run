@@ -1,0 +1,24 @@
+/* do nut run 싱글렛 제작 노트 (카페24) — 쇼피파이 sections/dnr-build-journal 스타일을 옮김 */
+.dnr-build{width:min(100% - 40px,1100px);margin-inline:auto;padding-block:clamp(32px,7vw,100px);color:#202027;font-family:'Pretendard Variable',Pretendard,sans-serif;word-break:keep-all}
+.dnr-build__opening{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.06fr);align-items:center;gap:clamp(28px,6vw,86px)}
+.dnr-build h1,.dnr-build h2{text-wrap:balance;color:#202027}
+.dnr-build h1{font:700 clamp(38px,5.6vw,80px)/1.08 'Pretendard Variable',Pretendard,sans-serif;letter-spacing:-.05em;margin:0 0 26px}
+.dnr-build h2{margin:0 0 14px;font:700 clamp(23px,2.8vw,33px)/1.2 'Pretendard Variable',Pretendard,sans-serif;letter-spacing:-.03em}
+.dnr-build p{font-size:clamp(16px,1.5vw,18px);line-height:1.75;margin:0 0 .8em}
+.dnr-build p:last-child{margin-bottom:0}
+.dnr-build .dnr-build__kicker{font:700 14px/1 'Bricolage Grotesque','Pretendard Variable',Pretendard,sans-serif;letter-spacing:.02em;margin:0 0 18px;color:#6b6b73}
+.dnr-build figure{margin:0}
+.dnr-build img{width:100%;height:auto;display:block}
+.dnr-build figcaption{font-size:13px;line-height:1.5;margin-top:10px;color:#6b6b73}
+.dnr-build__story,.dnr-build__reflect,.dnr-build__end{max-width:650px;margin-inline:auto}
+.dnr-build__story{margin-block:clamp(50px,8vw,112px) clamp(42px,7vw,83px);display:grid;gap:clamp(30px,5vw,58px)}
+.dnr-build .dnr-build__end{margin-top:34px}
+.dnr-build__end a{color:inherit!important;text-decoration:underline!important;text-underline-offset:.25em}
+.dnr-build .dnr-build__vote{margin:26px 0 28px;padding:20px 22px 22px;border:1px solid currentColor}
+.dnr-build .dnr-build__vote-head{display:flex;justify-content:space-between;gap:12px;font-size:13px;letter-spacing:.02em;margin:0 0 16px}
+.dnr-build__vote ol{list-style:none;margin:0;padding:0;display:grid;gap:12px}
+.dnr-build__vote li{display:grid;grid-template-columns:92px minmax(0,1fr) 40px;align-items:center;gap:12px;font-size:15px;font-variant-numeric:tabular-nums}
+.dnr-build__vote li>span:last-child{text-align:right}
+.dnr-build__vote b{display:block;height:14px;background:rgba(0,0,0,.06)}
+.dnr-build__vote i{display:block;height:100%;width:var(--p);background:var(--c)}
+@media (max-width:749px){.dnr-build__opening{grid-template-columns:minmax(0,1fr)}}
